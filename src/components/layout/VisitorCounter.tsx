@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocale } from '@/hooks/useLocale'
-import { recordVisit, ui } from '@/data'
+import { getPublishedVisitorTotal, getVisitorTotal, recordVisit, ui } from '@/data'
 
 /**
  * จำนวนหลักอย่างน้อยที่แสดง — เติมศูนย์ข้างหน้าให้ครบ
@@ -24,8 +24,12 @@ type State = { status: 'loading' } | { status: 'ready'; total: number } | { stat
  * เรียกครั้งเดียวต่อการเปิดเว็บหนึ่งครั้ง เพราะคอมโพเนนต์นี้อยู่ในท้ายเว็บซึ่ง mount
  * ค้างไว้ตลอด การเปลี่ยนหน้าใน SPA ไม่ได้ mount ใหม่ จึงไม่ยิงซ้ำทุกหน้าที่กด
  *
+ * **โชว์เลขจากไฟล์ static ก่อน แล้วตรวจยอดปัจจุบันด้วย GET** — การนับต้องผ่าน PHP ซึ่ง
+ * ต้องขอ CSRF token ก่อนหนึ่งคำขอแล้วค่อยนับอีกหนึ่ง ถ้าขั้นนั้นช้าหรือล้ม ยังมียอดจาก
+ * GET ซึ่งไม่ต้องเปิด session มาแสดง ส่วนการนับเพิ่มยังทำต่อเบื้องหลังและคงการป้องกันเดิม
+ *
  * **ล้มแล้วหายไปเงียบ ๆ** — ตัวเลขประชาสัมพันธ์ไม่คุ้มที่จะทำให้ท้ายเว็บมีข้อความ
- * ผิดพลาดสีแดงให้ลูกค้าเห็น ถ้า API ล่ม ส่วนนี้แค่ไม่แสดง ที่อยู่กับเบอร์โทรยังอยู่ครบ
+ * ผิดพลาดสีแดงให้ลูกค้าเห็น ถ้าทั้งไฟล์และ API ล่ม ส่วนนี้แค่ไม่แสดง ที่อยู่กับเบอร์โทรยังอยู่ครบ
  */
 export function VisitorCounter() {
   const { t } = useLocale()
@@ -33,10 +37,31 @@ export function VisitorCounter() {
 
   useEffect(() => {
     let cancelled = false
-    void recordVisit().then((total) => {
+
+    void (async () => {
+      // เริ่ม GET พร้อมกับไฟล์ static เพื่อไม่เสียเวลาต่อคิว แต่แสดงไฟล์ static ทันทีที่มาถึง
+      const publishedRequest = getPublishedVisitorTotal()
+      const currentRequest = getVisitorTotal()
+
+      const published = await publishedRequest
       if (cancelled) return
-      setState(total === null ? { status: 'failed' } : { status: 'ready', total })
-    })
+      if (published !== null) setState({ status: 'ready', total: published })
+
+      // GET ไม่ต้องขอ CSRF token จึงเป็นทางสำรองที่เชื่อถือได้กว่า POST บนโฮสต์ที่ตอบช้า
+      const current = await currentRequest
+      if (cancelled) return
+      if (current !== null) setState({ status: 'ready', total: current })
+
+      // ค่อยนับรอบนี้หลังมียอดสำหรับแสดงแล้ว เพื่อไม่ให้ session/CSRF ขวางการแสดงผล
+      const counted = await recordVisit()
+      if (cancelled) return
+      if (counted !== null) {
+        setState({ status: 'ready', total: counted })
+      } else if (published === null && current === null) {
+        setState({ status: 'failed' })
+      }
+    })()
+
     return () => {
       cancelled = true
     }

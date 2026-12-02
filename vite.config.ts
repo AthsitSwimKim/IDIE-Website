@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { searchPages } from './scripts/search-pages.ts'
 
 /**
  * ฟอนต์ที่ต้อง preload
@@ -67,7 +68,7 @@ function preloadCriticalFonts(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadCriticalFonts()],
+  plugins: [react(), tailwindcss(), preloadCriticalFonts(), searchPages()],
   server: {
     // เคารพ PORT ที่ environment กำหนดมา เผื่อพอร์ต 5173 ถูกใช้อยู่แล้ว
     port: Number(process.env.PORT) || 5173,

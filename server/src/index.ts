@@ -168,6 +168,19 @@ if (env.isProduction && existsSync(env.webDist)) {
   // แล้วไม่มีโอกาสตอบ 301
   app.use(legacyRedirects)
 
+  app.get('/services/intercommunication-system', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.sendFile(join(env.webDist, 'intercom-page.html'))
+  })
+  app.get('/brands/industronic', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.sendFile(join(env.webDist, 'industronic-page.html'))
+  })
+  app.get(/^\/services\/(public-address-warning-alarm|telephone-system|cctv-system|access-control-system)\/?$/, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.sendFile(join(env.webDist, `search-${req.params[0]}.html`))
+  })
+
   /**
    * ไฟล์ใน `assets/` มี hash ของเนื้อหาอยู่ในชื่อ (`index-CvGL5Kts.js`)
    * เนื้อหาเปลี่ยน = ชื่อเปลี่ยน จึงแคชถาวรได้อย่างปลอดภัยและ**ควรทำ** —

@@ -7,6 +7,8 @@ import NotFound from '@/pages/NotFound'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { useLocale } from '@/hooks/useLocale'
 import { getServiceBySlug, serviceDepth, ui } from '@/data'
+import { industronicPath, intercomBrandLink, intercomPath, intercomSeo } from '@/data/intercomSeo'
+import { industrialServiceSearch } from '@/data/industrialServiceSearch'
 
 /**
  * Service Detail — Phase 4
@@ -16,7 +18,7 @@ import { getServiceBySlug, serviceDepth, ui } from '@/data'
  */
 export default function ServiceDetail() {
   const { slug } = useParams()
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { data: service, loading } = useAsyncData(() => getServiceBySlug(slug ?? ''), [slug])
 
   // ระหว่างรอข้อมูลต้องกินพื้นที่เท่าจอ ไม่งั้น footer ขึ้นมาอยู่ใต้ header แล้วถูกดันลง
@@ -27,19 +29,32 @@ export default function ServiceDetail() {
   // เนื้อหาเชิงลึกเป็น optional — บริการที่ยังไม่ได้เขียนส่วนนี้จะข้ามสาม section ไปเลย
   // ดีกว่าแสดงหัวข้อที่ไม่มีเนื้อหาอยู่ข้างใน
   const depth = serviceDepth[service.slug]
+  const isIntercom = `/services/${service.slug}` === intercomPath
+  const search = industrialServiceSearch[service.slug]
+  const metadata = isIntercom ? intercomSeo : search
+  const heading = metadata?.heading ?? service.name
+  const description = metadata?.description ?? service.shortDescription
 
   return (
     <>
-      <Seo title={service.name} description={service.shortDescription} />
+      <Seo title={metadata?.title ?? service.name} description={description} />
 
       <Section tone="alt" spacing="lg">
         <Heading level={1} eyebrow="SERVICE">
-          {t(service.name)}
+          {t(heading)}
         </Heading>
         <p className="text-ink-muted mt-4 max-w-prose text-lg">
-          <KeepPhrases>{t(service.shortDescription)}</KeepPhrases>
+          <KeepPhrases>{t(description)}</KeepPhrases>
         </p>
-        <div className="mt-8">
+        {isIntercom && locale === 'en' && (
+          <p lang="th" className="text-ink-muted mt-3 max-w-prose">{intercomSeo.description.th}</p>
+        )}
+        <div className="mt-8 flex flex-wrap gap-3">
+          {isIntercom && (
+            <Button to={industronicPath} variant="outline" withArrow>
+              {t(intercomBrandLink)}
+            </Button>
+          )}
           <Button to="/services" variant="ghost">
             {t(ui.serviceDetail.backToServices)}
           </Button>
@@ -88,6 +103,18 @@ export default function ServiceDetail() {
                 {t(paragraph)}
               </p>
             ))}
+            {search?.details.map((paragraph) => (
+              <p key={paragraph.en} className="text-ink-muted mt-6 leading-relaxed">
+                {t(paragraph)}
+              </p>
+            ))}
+            {search?.links && (
+              <div className="mt-6 flex flex-wrap gap-3">
+                {search.links.map(({ href, label }) => (
+                  <Button key={href} to={href} variant="outline">{t(label)}</Button>
+                ))}
+              </div>
+            )}
           </div>
           {/* กติกาการครอบภาพและเหตุผลอยู่ใน CoverImage — ใช้ตัวเดียวกับหน้ารวมบริการ */}
           <CoverImage image={service.cover} label={t(service.name)} />

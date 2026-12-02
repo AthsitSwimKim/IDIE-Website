@@ -2,6 +2,8 @@ import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
 import Home from '@/pages/Home'
+import { industronicPath, intercomPath } from '@/data/intercomSeo'
+import { industrialServiceSearch } from '@/data/industrialServiceSearch'
 
 /**
  * Route ทั้งหมดตาม sitemap ที่ตกลงไว้
@@ -17,6 +19,7 @@ const ServiceDetail = lazy(() => import('@/pages/ServiceDetail'))
 const ProductList = lazy(() => import('@/pages/ProductList'))
 const ProductDetail = lazy(() => import('@/pages/ProductDetail'))
 const Brands = lazy(() => import('@/pages/Brands'))
+const Industronic = lazy(() => import('@/pages/Industronic'))
 const BrandDatasheets = lazy(() => import('@/pages/BrandDatasheets'))
 const Reference = lazy(() => import('@/pages/Reference'))
 const ProjectList = lazy(() => import('@/pages/ProjectList'))
@@ -87,6 +90,13 @@ export const router = createBrowserRouter([
       { path: 'products', element: <ProductList /> },
       { path: 'products/:slug', element: <ProductDetail /> },
       { path: 'brands', element: <Brands /> },
+      { path: industronicPath, element: <Industronic /> },
+      { path: 'intercom-page.html', element: <Navigate to={intercomPath} replace /> },
+      { path: 'industronic-page.html', element: <Navigate to={industronicPath} replace /> },
+      ...Object.keys(industrialServiceSearch).map((slug) => ({
+        path: `search-${slug}.html`,
+        element: <Navigate to={`/services/${slug}`} replace />,
+      })),
       { path: 'brands/:brandId/datasheets', element: <BrandDatasheets /> },
       { path: 'reference', element: <Reference /> },
       { path: 'projects', element: <ProjectList /> },

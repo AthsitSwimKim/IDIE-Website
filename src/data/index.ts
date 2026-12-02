@@ -49,7 +49,7 @@ import { loadProducts, PRODUCT_ATTRIBUTES } from '@/data/products'
 import { referenceCompanies } from '@/data/references'
 import { careersEmail, jobOpenings } from '@/data/careers'
 import { apiFetch, usesPhpApi } from '@/utils/apiFetch'
-import { fetchPublishedContent } from '@/utils/publicContent'
+import { fetchPublishedContent, fetchPublishedVisitorTotal } from '@/utils/publicContent'
 
 export { ui } from '@/data/i18n'
 export { capabilities, companyFax, contactPerson, careersEmail, siteUrl }
@@ -450,6 +450,18 @@ export async function recordVisit(): Promise<number | null> {
   } catch {
     return null
   }
+}
+
+/**
+ * ยอดผู้เข้าชมล่าสุดที่เซิร์ฟเวอร์เขียนไว้เป็นไฟล์ static
+ *
+ * ต่างจาก `recordVisit` ตรงที่ตัวนี้**ไม่นับเพิ่มและไม่ปลุก PHP** เป็นแค่สำเนาไว้โชว์
+ * ให้ทันตาระหว่างรอการนับจริง ท้ายเว็บจึงไม่ต้องยืนกล่องว่างอยู่หลายสิบวินาที
+ *
+ * คืน `null` เมื่อไฟล์ยังไม่ถูกสร้าง หรือเมื่อเว็บไม่ได้ใช้ backend แบบ PHP
+ */
+export async function getPublishedVisitorTotal(): Promise<number | null> {
+  return usesPhpApi ? fetchPublishedVisitorTotal() : null
 }
 
 export async function submitInquiry(payload: InquiryPayload): Promise<void> {

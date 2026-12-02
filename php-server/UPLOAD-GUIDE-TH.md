@@ -97,6 +97,16 @@ PHP 8.0 ที่เห็นในแผงเดิมเป็นรุ่น
 ข่าวและหน้างานเริ่มว่างจนกว่าจะเพิ่มข้อมูลจริง โลโก้ลูกค้าอ้างอิงเดิมยังมาจากข้อมูลเว็บไซต์
 สำรอง MariaDB และ httpdocs/uploads เป็นระยะ หากย้อน frontend ให้คืน index.html/assets/web.config ที่สำรองไว้ โดยรักษาฐานข้อมูลและ uploads
 
+## อัปเดต compression และแคชบนเว็บที่เปิดใช้งานแล้ว
+
+1. สำรอง `httpdocs/web.config` แล้วอัปเดตไฟล์นั้นจากชุดนี้ หากโฮสต์เพิ่มค่าลงในไฟล์เดิม ให้รวมเฉพาะ `urlCompression` และ `location` สำหรับ `assets` กับ `index.html` เข้ากับไฟล์เดิม
+2. เก็บเฉพาะไฟล์ build ที่ชื่อมี hash ใน `httpdocs/assets/` เพราะเบราว์เซอร์เก็บไฟล์ในโฟลเดอร์นี้ได้ 1 ปี ส่วน HTML ใช้ `no-cache` เพื่อให้เบราว์เซอร์ตรวจเวอร์ชันก่อนใช้สำเนาเดิม
+3. เปิด DevTools > Network แล้วโหลดหน้าแรกแบบแคชว่าง ตรวจ GET ของ JavaScript และ CSS ว่ามี `Content-Encoding: gzip` หรือ `br` และ `Cache-Control` มี `max-age=31536000` กับ `immutable` ตรวจว่า `/` และหน้าที่เปิดตรงอย่าง `/services` ส่ง `Cache-Control: no-cache`
+4. หาก IIS ส่งไฟล์ JS/CSS แบบไม่บีบอัดในคำขอแรก ให้ RapidCloud ตรวจ Static Content Compression, MIME types ของ JS/CSS และ `staticCompressionIgnoreHitFrequency` ในการตั้งค่า IIS ระดับเซิร์ฟเวอร์
+5. หากได้ HTTP 500.19 ให้คืน `web.config` ที่สำรองไว้ แล้วให้ RapidCloud ตรวจสิทธิ์ของ configuration section ที่ IIS ระบุใน error
+
+อ้างอิง [IIS Static Compression](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/httpcompression/) และ [IIS Client Cache](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/staticcontent/clientcache/)
+
 ## ถ้าเจอปัญหา
 
 - **503**: ตรวจ config, ชื่อ DB, สิทธิ์ และส่วนขยาย PHP

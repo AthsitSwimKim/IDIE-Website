@@ -42,6 +42,7 @@ const vite = await createServer({
 try {
   const data = await vite.ssrLoadModule('/src/data/index.ts')
   const { siteUrl } = data
+  const { industronicPath } = await vite.ssrLoadModule('/src/data/intercomSeo.ts')
 
   const [services, products, brands] = await Promise.all([
     data.getServices(),
@@ -51,6 +52,7 @@ try {
 
   const paths = [
     ...STATIC_PATHS,
+    industronicPath,
     ...services.map((s) => `/services/${s.slug}`),
     ...brands.map((b) => `/brands/${b.id}/datasheets`),
     ...products.map((p) => `/products/${p.slug}`),

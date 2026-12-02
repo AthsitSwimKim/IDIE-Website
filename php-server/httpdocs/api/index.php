@@ -28,12 +28,18 @@ try {
         json_response(['ok'=>true,'counts'=>$counts]);
     }
     if ($route==='visitors' && in_array($method,['GET','POST'],true)) {
+        $counted=false;
         if ($method==='POST' && empty($_COOKIE['idie_visit'])) {
             rate_limit('visit:'.request_ip(),30,3600);
             query('INSERT INTO visitor_counter (id,total) VALUES (1,1) ON DUPLICATE KEY UPDATE total=total+1');
             setcookie('idie_visit','1',['expires'=>time()+86400,'path'=>'/','secure'=>is_https(),'httponly'=>true,'samesite'=>'Lax']);
+            $counted=true;
         }
-        json_response(['total'=>(int)query('SELECT total FROM visitor_counter WHERE id=1')->fetchColumn()]);
+        $total=(int)query('SELECT total FROM visitor_counter WHERE id=1')->fetchColumn();
+        // GET สร้างไฟล์ครั้งแรกได้ด้วย เพื่อไม่ให้การแสดงยอดต้องรอ POST และ CSRF ที่ช้า
+        // หลังจากนั้นเขียนใหม่เฉพาะเมื่อมีการนับเพิ่มจริง
+        if ($counted || !published_visitor_total_exists()) publish_visitor_total($total);
+        json_response(['total'=>$total]);
     }
     $admin=$parts[0]==='admin'; if ($admin) array_shift($parts);
     if ($admin && $parts[0]==='users') { array_shift($parts); users_route($parts,$method,$actor); }

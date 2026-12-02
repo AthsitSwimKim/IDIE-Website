@@ -13,12 +13,22 @@ function run(file,args,env={}) {
 run(process.execPath,['scripts/build-sitemap.mjs'])
 run(process.execPath,['node_modules/typescript/bin/tsc','-b'])
 run(process.execPath,['node_modules/vite/bin/vite.js','build','--outDir',dist,'--emptyOutDir'],{VITE_API_DRIVER:'php'})
+// IIS caches /assets for a year. Keep stable-name public files outside that directory.
+if (existsSync(join(root, 'public', 'assets')) || existsSync(join(root, 'php-server', 'httpdocs', 'assets'))) {
+  throw new Error('The /assets directory is reserved for versioned Vite output.')
+}
+const assets = join(dist, 'assets')
+for (const item of readdirSync(assets, { withFileTypes: true })) {
+  if (!item.isFile() || !/[-][A-Za-z0-9_-]{8}\.[^.]+$/.test(item.name)) {
+    throw new Error(`Expected a versioned Vite asset, found: ${item.name}`)
+  }
+}
 mkdirSync(output,{recursive:true})
 const stage=join(root,'tmp','rapidcloud-stage-'+Date.now())
 const publicStage=join(stage,'httpdocs')
 mkdirSync(publicStage,{recursive:true})
 cpSync(join(root,'php-server','httpdocs'),publicStage,{recursive:true})
-cpSync(join(dist,'assets'),join(publicStage,'assets'),{recursive:true})
+cpSync(assets,join(publicStage,'assets'),{recursive:true})
 for(const item of readdirSync(dist,{withFileTypes:true})) {
   if(item.isFile()) cpSync(join(dist,item.name),join(publicStage,item.name))
 }

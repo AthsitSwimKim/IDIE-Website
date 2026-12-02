@@ -33,6 +33,34 @@ async function loadCollection(kind: Kind): Promise<Item[]> {
   return items as Item[]
 }
 
+/**
+ * ยอดผู้เข้าชมล่าสุดจากไฟล์ static — ไม่ปลุก PHP และไม่แตะฐานข้อมูล
+ *
+ * ใช้เติมกล่องตัวเลขท้ายเว็บระหว่างรอการนับจริง ซึ่งต้องผ่าน PHP สองคำขอเรียงกัน
+ * คืน `null` เมื่อยังไม่มีไฟล์ (ยังไม่มีใครถูกนับเลยสักครั้ง) หรืออ่านไม่สำเร็จ —
+ * ผู้เรียกจะได้เลขจริงจากการนับอยู่ดี ไฟล์นี้แค่มาถึงก่อน
+ */
+export async function fetchPublishedVisitorTotal(): Promise<number | null> {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 5000)
+  try {
+    const response = await fetch('/uploads/content-cache/visitors.json', {
+      cache: 'no-cache', credentials: 'omit', signal: controller.signal,
+    })
+    if (response.ok) {
+      const snapshot = await response.json()
+      if (snapshot.version === 1 && snapshot.kind === 'visitors' && typeof snapshot.total === 'number') {
+        return snapshot.total
+      }
+    }
+  } catch {
+    // ไฟล์ยังไม่ถูกสร้างหรือเครือข่ายล้ม — การนับจริงยังส่งเลขมาอยู่ดี
+  } finally {
+    clearTimeout(timeout)
+  }
+  return null
+}
+
 export async function fetchPublishedContent<T>(path: string): Promise<T> {
   const match = path.match(/^\/api\/(news|projects|site-references|jobs)(?:\/([^/]+))?$/)
   if (!usesPhpApi || !match) {

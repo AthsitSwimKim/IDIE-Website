@@ -13,6 +13,7 @@ import {
   ui,
 } from '@/data'
 import type { DownloadItem, LocalizedText } from '@/types/content'
+import { industronicPath, industronicSeo } from '@/data/intercomSeo'
 import { cn } from '@/utils/cn'
 
 /**
@@ -148,6 +149,11 @@ export default function Brands() {
                   <Button to={`/products?brand=${brand.id}#product-filters`} withArrow>
                     {t(ui.brandsPage.viewProducts)}
                   </Button>
+                  {brand.id === 'industronic' && (
+                    <Button to={industronicPath} variant="outline">
+                      {t(industronicSeo.heading)}
+                    </Button>
+                  )}
                   {/*
                     ปุ่มดาต้าชีตบอกจำนวนไฟล์มาด้วย — คนที่กดเข้าไปเจอเอกสารเป็นร้อยฉบับ
                     โดยไม่รู้ล่วงหน้าจะตกใจ ส่วนคนที่เห็นเลขก่อนจะรู้ว่ามีช่องค้นหาให้ใช้
