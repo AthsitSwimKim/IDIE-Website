@@ -229,8 +229,8 @@ export const ui = {
     allCategories: { th: 'ทุกหมวดหมู่', en: 'All categories' },
     title: { th: 'สินค้า', en: 'Products' },
     lead: {
-      th: 'อุปกรณ์สื่อสารและสัญญาณเตือนภัยจากผู้ผลิตยุโรปที่ IDIE เป็นตัวแทน ทุกรุ่นมีเอกสารข้อมูลสินค้าของผู้ผลิตให้เปิดดูได้',
-      en: 'Communication and signalling equipment from the European manufacturers IDIE represents — every model comes with the manufacturer’s own datasheet.',
+      th: 'อุปกรณ์สื่อสาร สัญญาณเตือนภัย และกล้อง CCTV สำหรับงานอุตสาหกรรม พร้อมเอกสารข้อมูลสินค้าจากผู้ผลิต',
+      en: 'Industrial communication, signalling and CCTV equipment with manufacturer datasheets.',
     },
     searchPlaceholder: { th: 'ชื่อรุ่นหรือชื่อสินค้า', en: 'Model or product name' },
     resultCount: { th: 'พบ {count} รายการ', en: '{count} products' },
@@ -251,6 +251,7 @@ export const ui = {
   productDetail: {
     backToProducts: { th: 'กลับไปหน้าสินค้า', en: 'Back to products' },
     modelLabel: { th: 'รหัสรุ่น', en: 'Model' },
+    overviewHeading: { th: 'รายละเอียดสินค้า', en: 'Product overview' },
     featuresHeading: { th: 'คุณสมบัติและการทำงาน', en: 'Features and functions' },
     viewFull: { th: 'ดูภาพของ {name} ขนาดเต็ม', en: 'View the full-size image of {name}' },
     thumbPhoto: { th: 'ดูภาพถ่ายที่ {n}', en: 'Show photo {n}' },

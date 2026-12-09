@@ -214,9 +214,9 @@ export default function ProductList() {
             >
               <option value="">{t(ui.products.allCategories)}</option>
               {categories?.map((group) => {
-                const brandNames = group.brandIds.map((id) => {
+                const brandNames = group.brandIds.flatMap((id) => {
                   const item = brands?.find((entry) => entry.id === id)
-                  return id === 'fhf' ? 'FHF' : (item?.name ?? id)
+                  return item ? [item.id === 'fhf' ? 'FHF' : item.name] : []
                 }).join(', ')
                 return (
                   <option key={group.category} value={group.category}>

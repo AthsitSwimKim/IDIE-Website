@@ -86,6 +86,8 @@ export const datasheetCategories: Record<string, LocalizedText> = {
   detectors: { th: 'อุปกรณ์ตรวจจับ', en: 'Detectors' },
   'junction-boxes': { th: 'กล่องพักสาย', en: 'Junction boxes' },
 
+  'eaton-cctv': { th: 'EATON CCTV', en: 'EATON CCTV' },
+
   other: { th: 'อื่น ๆ', en: 'Other' },
 }
 
@@ -133,4 +135,5 @@ export const datasheetCategoryOrder: Record<string, string[]> = {
     'junction-boxes',
     'other',
   ],
+  eaton: ['eaton-cctv'],
 }

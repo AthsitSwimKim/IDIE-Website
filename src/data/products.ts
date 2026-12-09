@@ -18,13 +18,16 @@ let cache: Product[] | null = null
 
 export async function loadProducts(): Promise<Product[]> {
   if (!cache) {
-    // สองแหล่ง: Industronic มาจากเว็บผู้ผลิต ส่วน FHF/MEDC มาจากไฟล์ดาต้าชีต
-    // (ดูเหตุผลใน scripts/scrape-industronic.py) โหลดพร้อมกันเพราะไม่ขึ้นต่อกัน
-    const [fromDatasheets, fromIndustronic] = await Promise.all([
+    const [fromDatasheets, fromIndustronic, fromEatonCctv] = await Promise.all([
       import('@/data/products.generated'),
       import('@/data/products-industronic.generated'),
+      import('@/data/products-eaton-cctv'),
     ])
-    cache = [...fromIndustronic.industronicProducts, ...fromDatasheets.generatedProducts]
+    cache = [
+      ...fromIndustronic.industronicProducts,
+      ...fromDatasheets.generatedProducts,
+      ...fromEatonCctv.eatonCctvProducts,
+    ]
   }
   return cache
 }

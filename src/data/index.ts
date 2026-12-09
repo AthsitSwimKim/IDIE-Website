@@ -183,7 +183,7 @@ export async function getProducts(filter: ProductFilter = {}): Promise<Product[]
     if (filter.category && product.category !== filter.category) return false
     if (filter.brandId && product.brandId !== filter.brandId) return false
     if (!needle) return true
-    const haystack = `${product.name} ${product.model ?? ''}`.toLowerCase()
+    const haystack = `${product.name} ${product.model ?? ''} ${product.brandName ?? ''}`.toLowerCase()
     return haystack.includes(needle) || haystack.replace(/-/g, '').includes(bare)
   })
 }

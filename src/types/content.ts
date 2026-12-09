@@ -170,12 +170,15 @@ export interface Brand extends Placeholderable {
 export interface Product {
   slug: string;
   brandId: string;
+  /** Manufacturer name for products outside the partner brand directory. */
+  brandName?: string;
   /** slug ของหมวด — ใช้ชุดเดียวกับ `datasheetCategories` */
   category: string;
   /** ชื่อตามที่ผู้ผลิตพิมพ์ไว้บนเอกสาร ไม่ใช่ข้อความที่เราเขียน จึงไม่ใช่ LocalizedText */
   name: string;
   model?: string;
   datasheetUrl: string;
+  details?: ProductDetails;
   /**
    * คุณสมบัติที่ผู้ผลิตเขียนไว้เอง — มีเฉพาะสินค้าที่ดึงจากเว็บผู้ผลิต
    * เป็น string ไม่ใช่ LocalizedText เพราะเป็นถ้อยคำของผู้ผลิต ไม่ใช่ของเรา
@@ -191,11 +194,16 @@ export interface Product {
   gallery: ProductImage[];
 }
 
+export interface ProductDetails {
+  overview: LocalizedText;
+  specifications: { label: LocalizedText; value: LocalizedText }[];
+}
+
 export interface ProductImage {
   src: string;
   width: number;
   height: number;
-  /** 'photo' = ภาพถ่ายสินค้า · 'drawing' = ภาพแบบบอกขนาด (ครอบตัดไม่ได้) */
+  /** Product photo or dimensional drawing. */
   kind: 'photo' | 'drawing';
 }
 

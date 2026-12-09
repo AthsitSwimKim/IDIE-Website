@@ -22,13 +22,7 @@ import { cn } from '@/utils/cn'
 /**
  * หน้ารายละเอียดสินค้า
  *
- * **หน้านี้ไม่มีสเปกเป็นตาราง โดยตั้งใจ** — ค่าทางเทคนิคทั้งหมดอยู่ในเอกสารของผู้ผลิต
- * ซึ่งเปิดอ่านได้จากปุ่มบนหน้านี้ การพิมพ์ค่าซ้ำลงเว็บแปลว่าต้องรับผิดชอบว่ามันตรงกับ
- * เอกสารตลอดไป ทั้งที่ผู้ผลิตออกฉบับใหม่โดยไม่บอกเรา — สำหรับอุปกรณ์พื้นที่อันตราย
- * ค่าที่ผิดแม้ตัวเดียว (IP, temperature class, gas group) มีผลกับการตัดสินใจซื้อจริง
- *
- * สิ่งที่หน้านี้ให้แทนคือ **ภาพทุกภาพจากเอกสาร** ทั้งภาพถ่ายและภาพแบบบอกขนาด
- * ซึ่งเป็นสิ่งที่คนเปิดดูก่อนตัดสินใจว่าจะโหลดไฟล์เต็มหรือไม่
+ * มีภาพสินค้า สรุปข้อมูลจากผู้ผลิต และลิงก์ไปยังเอกสารข้อมูลฉบับเต็ม
  */
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -52,20 +46,21 @@ export default function ProductDetail() {
   if (!product) return <NotFound />
 
   const category = datasheetCategories[product.category]
+  const brandName = product.brandName ?? brand?.name
   const hero = product.gallery[Math.min(active, product.gallery.length - 1)]
 
   return (
     <>
       <Seo
         title={{ th: product.name, en: product.name }}
-        description={{
-          th: `${product.name}${product.model ? ` (${product.model})` : ''} — ${brand?.name ?? ''} จัดจำหน่ายโดย IDIE`,
-          en: `${product.name}${product.model ? ` (${product.model})` : ''} — ${brand?.name ?? ''}, supplied by IDIE.`,
+        description={product.details?.overview ?? {
+          th: `${product.name}${product.model ? ` (${product.model})` : ''} — ${brandName ?? ''} จัดจำหน่ายโดย IDIE`,
+          en: `${product.name}${product.model ? ` (${product.model})` : ''} — ${brandName ?? ''}, supplied by IDIE.`,
         }}
       />
 
       <Section tone="alt" spacing="lg">
-        <Heading level={1} eyebrow={brand?.name}>
+        <Heading level={1} eyebrow={brandName}>
           {product.name}
         </Heading>
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -181,10 +176,12 @@ export default function ProductDetail() {
           </div>
 
           <div>
-            {/*
-              คุณสมบัติเป็นถ้อยคำของผู้ผลิตแบบไม่แก้ไข — สินค้าที่ดึงจากเอกสาร PDF
-              (FHF/MEDC) ยังไม่มีส่วนนี้ หัวข้อจึงหายไปทั้งก้อนแทนที่จะขึ้นหัวข้อเปล่า
-            */}
+            {product.details && (
+              <div className="mb-8">
+                <Heading level={2}>{t(ui.productDetail.overviewHeading)}</Heading>
+                <p className="text-ink-muted mt-4 leading-relaxed">{t(product.details.overview)}</p>
+              </div>
+            )}
             {product.features && product.features.length > 0 && (
               <div className="mb-10">
                 <Heading level={2}>{t(ui.productDetail.featuresHeading)}</Heading>
@@ -213,9 +210,12 @@ export default function ProductDetail() {
             </div>
 
             <dl className="border-line mt-9 divide-y border-t border-b">
-              <Row label={t(ui.labels.brand)} value={brand?.name} />
+              <Row label={t(ui.labels.brand)} value={brandName} />
               {product.model && <Row label={t(ui.productDetail.modelLabel)} value={product.model} />}
               {category && <Row label={t(ui.labels.category)} value={t(category)} />}
+              {product.details?.specifications.map(({ label, value }) => (
+                <Row key={label.en} label={t(label)} value={t(value)} />
+              ))}
             </dl>
           </div>
         </div>
