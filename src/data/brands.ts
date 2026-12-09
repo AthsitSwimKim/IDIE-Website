@@ -66,6 +66,16 @@ export const brands: Brand[] = [
   },
 ]
 
+export const productBrands: Brand[] = [
+  ...brands,
+  {
+    id: 'eaton',
+    name: 'EATON',
+    logo: logo('eaton', { th: 'โลโก้ EATON', en: 'EATON' }),
+    country: 'CCTV',
+  },
+]
+
 /**
  * คำอธิบายสั้น ๆ ต่อแบรนด์ สำหรับ section คู่ค้าบนหน้า Home
  * อ้างอิงจากสิ่งที่แบรนด์ทำจริงและสิ่งที่ IDIE จัดจำหน่าย — TODO: ให้ IDIE ตรวจ

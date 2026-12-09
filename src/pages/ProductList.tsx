@@ -5,7 +5,7 @@ import { ProductCard } from '@/components/sections/ProductCard'
 import { Seo } from '@/components/layout/Seo'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { useLocale } from '@/hooks/useLocale'
-import { getBrands, getProductCategories, getProducts, ui } from '@/data'
+import { getProductBrands, getProductCategories, getProducts, ui } from '@/data'
 import { cn } from '@/utils/cn'
 
 /**
@@ -32,6 +32,7 @@ const FILTERS_ID = 'product-filters'
  * ไม่มีแถวสุดท้ายที่เหลือใบเดียวโดด ๆ
  */
 const PAGE_SIZE = 24
+const EATON_CCTV_CATEGORY = 'eaton-cctv'
 
 /**
  * หน้าสินค้า — รายการสินค้าทั้งหมดพร้อมตัวกรองหมวดและแบรนด์
@@ -52,16 +53,16 @@ export default function ProductList() {
 
   const brand = params.get('brand') ?? undefined
   const query = params.get('q') ?? ''
-  // Explicit category/brand/search links keep their filters; the plain page
-  // starts with intercom stations. Empty category explicitly means all.
+  // An explicit category takes precedence, including an empty value for all categories.
+  const defaultCategory = brand === 'eaton' ? EATON_CCTV_CATEGORY : undefined
   const category = params.has('category')
     ? params.get('category') || undefined
-    : !brand && !query ? 'intercom-stations' : undefined
+    : defaultCategory ?? (!brand && !query ? 'intercom-stations' : undefined)
   const requestedPage = Number(params.get('page')) || 1
 
   // ส่งแบรนด์ที่เลือกไปด้วย เพื่อให้ชิปหมวดเหลือเฉพาะหมวดที่แบรนด์นั้นมีของจริง
   const { data: categories } = useAsyncData(() => getProductCategories(brand), [brand])
-  const { data: brands } = useAsyncData(getBrands)
+  const { data: brands } = useAsyncData(getProductBrands)
   const { data: products, loading, error, reload } = useAsyncData(
     () => getProducts({ category, brandId: brand, query }),
     [category, brand, query],
@@ -144,13 +145,13 @@ export default function ProductList() {
           <legend className="mb-3 text-sm font-medium text-white/80">
             {t(ui.products.distributedBrands)}
           </legend>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             <button
               type="button"
               aria-pressed={!brand}
               onClick={() => selectBrand()}
               className={cn(
-                'min-h-20 cursor-pointer rounded-card border px-4 py-3 text-left transition-colors',
+                'col-span-2 min-h-20 cursor-pointer rounded-card border px-4 py-3 text-left transition-colors lg:col-span-1',
                 !brand
                   ? 'border-accent-glow bg-white text-navy-900 ring-2 ring-accent-glow'
                   : 'border-white/30 text-white hover:bg-white/10',
@@ -166,7 +167,7 @@ export default function ProductList() {
                 aria-pressed={brand === item.id}
                 onClick={() => selectBrand(item.id)}
                 className={cn(
-                  'flex min-h-20 cursor-pointer items-center justify-center gap-3 rounded-card border bg-white px-3 py-3 transition-colors sm:justify-start sm:px-4',
+                  'flex min-h-20 cursor-pointer items-center justify-center gap-x-3 rounded-card border bg-white px-3 py-3 transition-colors sm:justify-start sm:px-4 lg:px-3 xl:px-4',
                   brand === item.id
                     ? 'border-accent-glow ring-2 ring-accent-glow'
                     : 'border-white/30 hover:border-accent-glow',
@@ -179,7 +180,7 @@ export default function ProductList() {
                   width={item.logo.width}
                   height={item.logo.height}
                   decoding="async"
-                  className="h-12 w-24 shrink-0 object-contain"
+                  className="h-12 w-24 shrink-0 object-contain lg:w-16 xl:w-24"
                 />
                 <span className="hidden min-w-0 text-left sm:block">
                   <span className="block text-sm font-semibold text-navy-900">
@@ -214,13 +215,15 @@ export default function ProductList() {
             >
               <option value="">{t(ui.products.allCategories)}</option>
               {categories?.map((group) => {
-                const brandNames = group.brandIds.flatMap((id) => {
-                  const item = brands?.find((entry) => entry.id === id)
-                  return item ? [item.id === 'fhf' ? 'FHF' : item.name] : []
-                }).join(', ')
+                const brandNames = !brand && group.category !== EATON_CCTV_CATEGORY
+                  ? group.brandIds.flatMap((id) => {
+                      const item = brands?.find((entry) => entry.id === id)
+                      return item ? [item.id === 'fhf' ? 'FHF' : item.name] : []
+                    }).join(', ')
+                  : ''
                 return (
                   <option key={group.category} value={group.category}>
-                    {t(group.name)}{!brand && brandNames ? ` — ${brandNames}` : ''} ({group.count})
+                    {t(group.name)}{brandNames ? ` — ${brandNames}` : ''} ({group.count})
                   </option>
                 )
               })}

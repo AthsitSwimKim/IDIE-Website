@@ -42,6 +42,7 @@ import {
   brandDocuments,
   brandDownloadCentre,
   brands,
+  productBrands,
   sourcingStatement,
 } from '@/data/brands'
 import { datasheetCategories, datasheetCategoryOrder, loadDatasheets } from '@/data/datasheets'
@@ -106,6 +107,10 @@ export async function getIndustries(): Promise<Industry[]> {
 
 export async function getBrands(): Promise<Brand[]> {
   return brands
+}
+
+export async function getProductBrands(): Promise<Brand[]> {
+  return productBrands
 }
 
 export async function getBrandById(id: string): Promise<Brand | null> {
