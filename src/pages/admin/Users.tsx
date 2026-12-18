@@ -1,3 +1,5 @@
+import { usesPhpApi } from '@/utils/apiFetch'
+import { AccountSecurity, ActivityLog } from './Security'
 import { useCallback, useState } from 'react'
 import { Badge, Button } from '@/components/ui'
 import { adminUsers, auth } from '@/admin/api'
@@ -41,6 +43,7 @@ export default function AdminUsersPage() {
         </p>
       </div>
 
+      {usesPhpApi && <AccountSecurity />}
       {error && (
         <p role="alert" className="text-danger mt-6 text-sm">
           {error}
@@ -54,6 +57,7 @@ export default function AdminUsersPage() {
       <CreateAccountCard onCreated={reload} />
 
       <ChangeOwnPasswordCard />
+      {usesPhpApi && <ActivityLog />}
     </>
   )
 }

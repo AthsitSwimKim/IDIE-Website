@@ -73,6 +73,10 @@ check('Direct static jobs matches API',snapshot()==guest.call('jobs')[1])
 try: urllib.request.urlopen(BASE+'/api/lib/jobs.seed.json'); code=200
 except urllib.error.HTTPError as e: code=e.code
 check('Initial import seed file cannot be downloaded',code==404)
+entry=next(i for i in c.call('admin/history')[1]['items'] if i['kind']=='jobs' and i['id']==jid and i['deleted'])
+check('Recover career listing',c.call('admin/history/restore','POST',{'key':entry['key']})[0]==200)
+recovered=c.call('admin/jobs/'+str(jid))[1]
+check('Restored job stays private with bilingual fields',recovered['status']=='draft' and recovered['qualifications']==job['qualifications'] and guest.call('jobs/'+job['slug'])[0]==404)
 for label in passed:print('PASS',label)
 print(str(len(passed))+' careers checks passed')
 Path('tmp/php-test/careers-results.json').write_text(json.dumps(passed,ensure_ascii=False,indent=2),encoding='utf-8')

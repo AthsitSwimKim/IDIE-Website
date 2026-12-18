@@ -115,6 +115,28 @@ export const auth = {
   logout: () => request<{ ok: true }>('/api/auth/logout', { method: 'POST' }),
 }
 
+export type HistoryItem = {
+  key: string
+  kind: 'news' | 'projects' | 'site-references' | 'jobs'
+  title: string
+  id: number
+  date: number
+  deleted: boolean
+}
+export type HistoryStatus = {
+  items: HistoryItem[]
+  count: number
+  bytes: number
+  size: number
+  unused: string[]
+  cache: Record<HistoryItem['kind'], 'ok'|'stale'|'missing'|'unavailable'>
+}
+export const historyApi = {
+  list: () => request<HistoryStatus>('/api/admin/history'),
+  restore: (key: string) => request('/api/admin/history/restore', {method:'POST',body:JSON.stringify({key})}),
+  refresh: () => request('/api/admin/history/refresh', {method:'POST'}),
+}
+
 export const publicContent = {
   refresh: () => request<{ ok: true; counts: Record<string, number> }>('/api/admin/public-content', { method: 'POST' }),
 }
@@ -130,6 +152,22 @@ export const publicContent = {
  * ของตัวเอง — อันแรกต้องกรอกรหัสเดิม อันหลังไม่ต้อง ถ้ารวมเป็นตัวเดียวแล้ววันหนึ่ง
  * มีคนเผลอทำให้เงื่อนไขหลุด จะกลายเป็นว่าใครก็ตั้งรหัสของตัวเองใหม่ได้โดยไม่ต้องรู้รหัสเดิม
  */
+export interface Activity {
+  id: string
+  actor: string
+  action: string
+  target_id: number | null
+  occurred_at: string
+}
+export const security = {
+  active: () => request<AdminUser>('/api/admin/security/active', {method:'POST'}),
+  events: () => request<Activity[]>('/api/admin/security/events'),
+  verify: (currentPassword: string) =>
+    request<{ok: true}>('/api/admin/security/confirm', {
+      method:'POST', body:JSON.stringify({currentPassword}),
+    }),
+}
+
 export const adminUsers = {
   list: () => request<AdminAccount[]>('/api/admin/users'),
 

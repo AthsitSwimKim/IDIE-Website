@@ -29,6 +29,10 @@ function image_value($v,string $field): ?array {
     foreach (['width','height'] as $key) if (isset($v[$key])) $out[$key]=int_value($v[$key],$field.'.'.$key,1,20000);
     return $out;
 }
+const IDIE_BCRYPT_OPTIONS = ['cost'=>12];
+function user_password_hash(string $password): string {
+    return password_hash($password,PASSWORD_BCRYPT,IDIE_BCRYPT_OPTIONS);
+}
 function password_value($v,string $field='password'): string {
     if (!is_string($v) || mb_strlen($v,'UTF-8')<12 || strlen($v)>72 || str_contains($v,chr(0))) fail(400,'รหัสผ่านต้องยาวอย่างน้อย 12 ตัวอักษร และไม่เกิน 72 bytes',[$field=>'ใช้รหัสผ่านอย่างน้อย 12 ตัวอักษร (ภาษาอังกฤษได้สูงสุด 72 ตัว)']);
     return $v;

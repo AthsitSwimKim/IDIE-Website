@@ -1,3 +1,4 @@
+import { SessionGuard } from './Security'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Button, Container } from '@/components/ui'
@@ -87,6 +88,7 @@ export default function AdminShell() {
 
   return (
     <div className="bg-surface-alt flex min-h-dvh flex-col">
+      {user.remaining !== undefined && <SessionGuard user={user} />}
       <header className="border-line bg-surface sticky top-0 z-40 border-b">
         <Container>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3">

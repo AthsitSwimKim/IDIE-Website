@@ -8,7 +8,7 @@ def upload(client,content):
     return client.call('admin/uploads','POST',raw=raw,headers={'Content-Type':'multipart/form-data; boundary='+boundary})
 
 c=Client(); guest=Client()
-check('Portable runtime installer reports image processing ready','ระบบจัดการรูป</span><strong>พร้อม' in c.opener.open(BASE+'/api/setup.php').read().decode())
+check('Installed site hides installer',c.setup('unused')==(404,''))
 check('Portable login works',c.call('auth/login','POST',{'username':'owner','password':'New-Owner-Password-2026'})[0]==200)
 output=BytesIO(); Image.new('RGBA',(1400,700),(20,80,180,100)).save(output,format='PNG'); png=output.getvalue()
 check('Portable upload requires auth',upload(guest,png)[0]==401)

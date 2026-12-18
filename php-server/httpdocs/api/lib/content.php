@@ -4,6 +4,7 @@ require_once __DIR__.'/content-cache.php';
 require_once __DIR__.'/migrations.php';
 require_once __DIR__.'/jobs.php';
 require_once __DIR__.'/image-cleanup.php';
+require_once __DIR__.'/history.php';
 function pair(array $r,string $key): array { return ['th'=>$r[$key.'_th'],'en'=>$r[$key.'_en']]; }
 function row_image(array $r,string $prefix): ?array {
     if (empty($r[$prefix.'src'])) return null;
@@ -48,7 +49,7 @@ function replace_project_children(int $id,array $data): void {
     }
 }
 function array_is_list_compat(array $a): bool { return $a===[] || array_keys($a)===range(0,count($a)-1); }
-function content_route(string $kind,?string $rawId,bool $admin,string $method): void {
+function content_route(string $kind,?string $rawId,bool $admin,string $method,?string $key=null,?array $item=null,$lock=null): void {
     $table=['news'=>'news','projects'=>'projects','site-references'=>'site_references','jobs'=>'job_openings'][$kind];
     $order=$kind==='news'?'published_at DESC,id DESC':($kind==='projects'?'year DESC,id DESC':'position,id');
     $id=null;
@@ -67,12 +68,13 @@ function content_route(string $kind,?string $rawId,bool $admin,string $method): 
     if (!$admin) fail(405,'ไม่รองรับคำขอนี้');
     if ($kind==='jobs' && !jobs_initialized()) fail(503,'กรุณากดอัปเดตข้อมูลหน้าเว็บไซต์ในหน้าภาพรวม เพื่อเริ่มใช้ฐานข้อมูลตำแหน่งงาน');
     if ($method==='DELETE' && $id!==null) {
-        $imageLock=$kind==='jobs'?null:content_image_lock(); $cacheLock=null; $temp=null; $oldImages=[]; $committed=false; $pdo=db();
+        $backup=null; $imageLock=content_image_lock(); $cacheLock=null; $temp=null; $oldImages=[]; $committed=false; $pdo=db();
         try {
             $cacheLock=public_content_lock($kind); $pdo->beginTransaction();
             $row=query("SELECT * FROM $table WHERE id=? FOR UPDATE",[$id])->fetch();
             if (!$row) fail(404,'ไม่พบรายการนี้');
             $oldImages=old_content_images($kind,$id,$row);
+            $backup=store_snapshot($kind,$row,true);
             $s=query("DELETE FROM $table WHERE id=?",[$id]); if (!$s->rowCount()) fail(404,'ไม่พบรายการนี้');
             [$temp,$snapshot]=prepare_public_content($kind);
             invalidate_public_content($kind); $pdo->commit(); $committed=true;
@@ -80,6 +82,7 @@ function content_route(string $kind,?string $rawId,bool $admin,string $method): 
         } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
         finally {
             if ($temp && is_file($temp)) @unlink($temp);
+            if (!$committed && $backup) discard_snapshot($backup);
             if ($committed) cleanup_content_images($oldImages);
             if ($cacheLock) { flock($cacheLock,LOCK_UN); fclose($cacheLock); }
             if ($imageLock) { flock($imageLock,LOCK_UN); fclose($imageLock); }
@@ -87,19 +90,26 @@ function content_route(string $kind,?string $rawId,bool $admin,string $method): 
         json_response(['ok'=>true]);
     }
     if (($method==='POST' && $id===null) || ($method==='PUT' && $id!==null)) {
-        $data=json_input();
-        if ($kind==='site-references') ensure_site_reference_year();
-        $imageLock=$kind==='jobs'?null:content_image_lock(); $cacheLock=null; $temp=null; $oldImages=[]; $committed=false; $pdo=db();
+        $data=$item['data'] ?? json_input();
+        if ($item) $data['status']='draft';
+        if (!$item && $kind==='site-references') ensure_site_reference_year();
+        $backup=null; $added=[]; $imageLock=$lock ?? content_image_lock(); $cacheLock=null; $temp=null; $oldImages=[]; $committed=false; $pdo=db();
         try {
+            if ($item) restore_images($key,$item,$added);
             $values=content_values($kind,$data);
             $cacheLock=public_content_lock($kind); $pdo->beginTransaction();
-            if ($id===null) {
+            if ($item && $item['deleted']) {
+                if (query("SELECT id FROM $table WHERE id=? FOR UPDATE",[$id])->fetch()) fail(409,'รหัสรายการนี้ถูกใช้งานแล้ว');
+                $values['id']=$id;
+            }
+            if ($id===null || ($item && $item['deleted'])) {
                 $columns=implode(',',array_keys($values)); $holders=implode(',',array_fill(0,count($values),'?'));
-                query("INSERT INTO $table ($columns) VALUES ($holders)",array_values($values)); $id=(int)$pdo->lastInsertId();
+                query("INSERT INTO $table ($columns) VALUES ($holders)",array_values($values)); $id ??= (int)$pdo->lastInsertId();
             } else {
                 $row=query("SELECT * FROM $table WHERE id=? FOR UPDATE",[$id])->fetch();
                 if (!$row) fail(404,'ไม่พบรายการนี้');
                 $oldImages=old_content_images($kind,$id,$row);
+                $backup=store_snapshot($kind,$row,false);
                 $set=implode(',',array_map(fn($col)=>"$col=?",array_keys($values)));
                 query("UPDATE $table SET $set WHERE id=?",array_merge(array_values($values),[$id]));
             }
@@ -112,7 +122,10 @@ function content_route(string $kind,?string $rawId,bool $admin,string $method): 
         } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
         finally {
             if ($temp && is_file($temp)) @unlink($temp);
+            if (!$committed && $backup) discard_snapshot($backup);
             if ($committed) cleanup_content_images($oldImages);
+            if (!$committed) foreach ($added as $file) @unlink($file);
+            if ($committed && $item && $item['deleted']) discard_snapshot(history_root().'/'.$key);
             if ($cacheLock) { flock($cacheLock,LOCK_UN); fclose($cacheLock); }
             if ($imageLock) { flock($imageLock,LOCK_UN); fclose($imageLock); }
         }

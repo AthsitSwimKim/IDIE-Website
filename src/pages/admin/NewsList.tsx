@@ -1,3 +1,4 @@
+import { usesPhpApi } from '@/utils/apiFetch'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge, Button } from '@/components/ui'
@@ -120,8 +121,8 @@ export default function AdminNewsList() {
 
       <ConfirmDialog
         open={remove.target !== null}
-        title="ลบข่าวนี้ถาวร?"
-        confirmLabel="ลบถาวร"
+        title={usesPhpApi ? "ย้ายไปถังขยะ?" : "ลบข่าวนี้ถาวร?"}
+        confirmLabel={usesPhpApi ? "ย้ายไปถังขยะ" : "ลบถาวร"}
         busyLabel="กำลังลบ…"
         tone="danger"
         busy={remove.busy}
@@ -129,11 +130,12 @@ export default function AdminNewsList() {
         onConfirm={() => void remove.confirm()}
         onCancel={remove.cancel}
       >
+        {usesPhpApi ? <p>“{remove.target?.title.th}” จะหายจากหน้าเว็บทันที กู้คืนเป็นฉบับร่างได้ภายใน 30 วันจากหน้าภาพรวม</p> : <>
         <p>
           “{remove.target?.title.th}” จะถูกลบออกจากระบบถาวร และหายจากหน้าข่าวสารทันที
         </p>
         <p>ไฟล์รูปที่ไม่มีรายการอื่นใช้งานจะถูกลบถาวรด้วย รูปที่ใช้ร่วมกับรายการอื่นจะยังอยู่</p>
-        <p>การลบย้อนกลับไม่ได้ ถ้าไม่แน่ใจให้เปลี่ยนสถานะเป็น “ร่าง” แทนการลบ</p>
+        <p>การลบย้อนกลับไม่ได้ ถ้าไม่แน่ใจให้เปลี่ยนสถานะเป็น “ร่าง” แทนการลบ</p></>}
       </ConfirmDialog>
     </>
   )

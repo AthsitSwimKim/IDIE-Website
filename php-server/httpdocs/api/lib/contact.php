@@ -3,6 +3,10 @@ declare(strict_types=1);
 function contact_route(): void {
     $input=json_input();
     if (!empty($input['website'])) { text_value($input['website'],'website',200,false); json_response(['ok'=>true]); }
+    foreach (['name','email','subject','company','phone'] as $field) {
+        if (is_string($input[$field] ?? null) && preg_match('/[\p{Cc}\p{Zl}\p{Zp}]/u',$input[$field]))
+            fail(400,'ข้อมูลติดต่อไม่ถูกต้อง',[$field=>'กรอกข้อมูลบรรทัดเดียวโดยไม่มีอักขระควบคุม']);
+    }
     $data=[];
     foreach (['name'=>200,'company'=>200,'email'=>320,'phone'=>60,'subject'=>300,'message'=>5000] as $field=>$max) $data[$field]=text_value($input[$field] ?? (in_array($field,['company','phone'],true)?'':null),$field,$max,!in_array($field,['company','phone'],true));
     if (!filter_var($data['email'],FILTER_VALIDATE_EMAIL)) fail(400,'รูปแบบอีเมลไม่ถูกต้อง',['email'=>'กรอกอีเมลที่ถูกต้อง']);

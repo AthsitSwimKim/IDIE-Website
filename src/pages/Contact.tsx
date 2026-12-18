@@ -366,6 +366,11 @@ export default function Contact() {
                   </p>
                 )}
 
+                <p className="text-ink-muted text-sm">
+                  {locale === 'th'
+                    ? 'ข้อมูลในแบบฟอร์มจะถูกส่งทางอีเมลให้ทีมงานเพื่อตอบคำถามและติดต่อกลับ กรุณาส่งเฉพาะข้อมูลที่จำเป็น'
+                    : 'We email your details to our team to answer your inquiry and follow up. Please include only the information needed.'}
+                </p>
                 <Button type="submit" size="lg" withArrow disabled={sending}>
                   {sending ? t(ui.contact.sending) : t(ui.contact.submit)}
                 </Button>

@@ -24,6 +24,22 @@ function setup_database_error(PDOException $e): string {
 $error=null; $success=false; $ready=false; $checks=[];
 try {
     config(); require_https();
+    // Existing installations and unavailable databases must never render diagnostics.
+    try {
+        foreach (['php_installation','users'] as $table) {
+            try {
+                if (query("SELECT 1 FROM $table LIMIT 1")->fetchColumn()) {
+                    http_response_code(404); exit;
+                }
+            } catch (PDOException $e) {
+                // Only absent tables are expected during first installation.
+                if ((int)($e->errorInfo[1] ?? 0)!==1146) throw $e;
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('[IDIE setup] installation check unavailable');
+        http_response_code(503); exit;
+    }
     $checks=[
         'PHP 8.0 ขึ้นไป'=>PHP_VERSION_ID>=80000,
         'PDO MySQL'=>extension_loaded('pdo_mysql'),
@@ -55,7 +71,7 @@ try {
             foreach (explode(';',$sql) as $statement) if (trim($statement)!=='') $pdo->exec($statement);
             if (query('SELECT id FROM php_installation WHERE id=1')->fetch() || (int)query('SELECT COUNT(*) FROM users')->fetchColumn()>0) fail(409,'ระบบนี้ติดตั้งแล้ว กรุณาเข้าสู่ระบบที่หน้า /admin/login');
             $pdo->beginTransaction();
-            query('INSERT INTO users (username,display_name,password_hash) VALUES (?,?,?)',[$username,$display,password_hash($password,PASSWORD_BCRYPT,['cost'=>12])]);
+            query('INSERT INTO users (username,display_name,password_hash) VALUES (?,?,?)',[$username,$display,user_password_hash($password)]);
             query('INSERT INTO php_installation (id,installed_at) VALUES (1,UTC_TIMESTAMP())');
             $pdo->commit(); $success=true;
         } finally {

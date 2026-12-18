@@ -1,3 +1,4 @@
+import { usesPhpApi } from '@/utils/apiFetch'
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -32,8 +33,9 @@ export default function AdminJobList() {
         <td aria-label={"จัดการตำแหน่ง " + item.title.th} className="px-4 py-3"><div className="flex gap-1"><Button variant="ghost" size="sm" to={'/admin/jobs/' + item.id}>แก้ไข</Button><Button variant="ghost" size="sm" onClick={() => remove.ask(item)}>ลบ</Button></div></td>
       </tr>)}</tbody></table>
     </div>}
-    <ConfirmDialog open={remove.target !== null} title="ลบตำแหน่งนี้ถาวร?" confirmLabel="ลบถาวร" busyLabel="กำลังลบ…" tone="danger" busy={remove.busy} error={remove.error} onConfirm={() => void remove.confirm()} onCancel={remove.cancel}>
-      <p>“{remove.target?.title.th}” จะถูกลบถาวรและหายจากหน้าร่วมงาน หากต้องการเก็บไว้ ให้แก้ไขเป็นปิดรับสมัครแทน</p>
+    <ConfirmDialog open={remove.target !== null} title={usesPhpApi ? "ย้ายไปถังขยะ?" : "ลบตำแหน่งนี้ถาวร?"} confirmLabel={usesPhpApi ? "ย้ายไปถังขยะ" : "ลบถาวร"} busyLabel="กำลังลบ…" tone="danger" busy={remove.busy} error={remove.error} onConfirm={() => void remove.confirm()} onCancel={remove.cancel}>
+        {usesPhpApi ? <p>“{remove.target?.title.th}” จะหายจากหน้าเว็บทันที กู้คืนเป็นฉบับร่างได้ภายใน 30 วันจากหน้าภาพรวม</p> : <>
+      <p>“{remove.target?.title.th}” จะถูกลบถาวรและหายจากหน้าร่วมงาน หากต้องการเก็บไว้ ให้แก้ไขเป็นปิดรับสมัครแทน</p></>}
     </ConfirmDialog>
   </>
 }

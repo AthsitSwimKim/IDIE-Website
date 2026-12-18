@@ -25,15 +25,18 @@ function old_content_images(string $kind,int $id,array $row): array {
     if ($kind==='projects') $values[]=query('SELECT src,src_set FROM project_images WHERE project_id=?',[$id])->fetchAll();
     return managed_image_paths($values);
 }
+function referenced_images(): array {
+    // No status filter: drafts, scheduled posts and closed records still own images.
+    $rows=query('SELECT cover_src,cover_src_set,body_th,body_en FROM news')->fetchAll();
+    $rows[]=query('SELECT cover_src,cover_src_set,overview_th,overview_en,engineering_solution_th,engineering_solution_en FROM projects')->fetchAll();
+    $rows[]=query('SELECT src,src_set FROM project_images')->fetchAll();
+    $rows[]=query('SELECT image_src,image_src_set FROM site_references')->fetchAll();
+    return managed_image_paths($rows);
+}
 function cleanup_content_images(array $oldPaths): void {
     if (!$oldPaths) return;
     try {
-        // No status filter: drafts, scheduled posts and closed records still own images.
-        $rows=query('SELECT cover_src,cover_src_set,body_th,body_en FROM news')->fetchAll();
-        $rows[]=query('SELECT cover_src,cover_src_set,overview_th,overview_en,engineering_solution_th,engineering_solution_en FROM projects')->fetchAll();
-        $rows[]=query('SELECT src,src_set FROM project_images')->fetchAll();
-        $rows[]=query('SELECT image_src,image_src_set FROM site_references')->fetchAll();
-        $used=array_fill_keys(managed_image_paths($rows),true);
+        $used=array_fill_keys(referenced_images(),true);
         $candidates=[];
         foreach ($oldPaths as $path) {
             // Strictly allow server-generated names in the upload root only.

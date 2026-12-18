@@ -1,3 +1,5 @@
+import { usesPhpApi } from '@/utils/apiFetch'
+import { HistoryPanel } from './HistoryPanel'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge, Button } from '@/components/ui'
@@ -40,6 +42,7 @@ export default function AdminDashboard() {
         {publishMessage && <output className="mt-3 block text-sm">{publishMessage}</output>}
       </div>
 
+      {usesPhpApi && <HistoryPanel onChanged={reload} />}
       {error && (
         <div role="alert" className="border-line bg-surface rounded-card mt-6 border p-6">
           <p className="text-danger text-sm">{error}</p>

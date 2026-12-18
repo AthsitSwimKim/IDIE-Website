@@ -15,11 +15,11 @@ function config(): array {
     static $config;
     if ($config !== null) return $config;
     $path = private_root() . '/config.php';
-    if (!is_file($path)) fail(503, 'ยังไม่ได้ตั้งค่าระบบหลังบ้าน กรุณาตั้งค่า idie-private/config.php');
+    if (!is_file($path)) fail(503, 'ระบบยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลเว็บไซต์');
     $config = require $path;
     if (!is_array($config) || strlen($config['app_key'] ?? '') < 32 || str_starts_with($config['app_key'], 'REPLACE_')) fail(503, 'การตั้งค่าระบบหลังบ้านยังไม่ครบ');
     $url = parse_url($config['public_url'] ?? '');
-    if (!$url || !isset($url['host'], $url['scheme']) || !in_array($url['scheme'], ['https', 'http'], true)) fail(503, 'ยังไม่ได้กำหนด public_url');
+    if (!$url || !isset($url['host'], $url['scheme']) || !in_array($url['scheme'], ['https', 'http'], true)) fail(503, 'ระบบยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลเว็บไซต์');
     date_default_timezone_set('UTC');
     return $config;
 }
@@ -30,7 +30,7 @@ function require_https(): void {
 function start_session(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     $dir = private_root() . '/sessions';
-    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) fail(503, 'โฟลเดอร์เซสชันยังไม่พร้อม กรุณาตรวจสิทธิ์โฟลเดอร์ idie-private');
+    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) fail(503, 'ระบบยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลเว็บไซต์');
     ini_set('session.use_strict_mode', '1'); ini_set('session.use_only_cookies', '1'); ini_set('session.gc_maxlifetime', '28800');
     session_save_path($dir); session_name('idie_php_sid');
     session_set_cookie_params(['lifetime'=>28800, 'path'=>'/', 'secure'=>is_https(), 'httponly'=>true, 'samesite'=>'Lax']);
@@ -71,21 +71,26 @@ function db(): PDO {
     $db->exec("SET time_zone = '+00:00'"); return $db;
 }
 function query(string $sql, array $params=[]): PDOStatement { $s=db()->prepare($sql); $s->execute($params); return $s; }
+require_once __DIR__.'/security.php';
 function current_user(): ?array {
     start_session(); $id=$_SESSION['user_id'] ?? null;
     if (!$id) return null;
-    if (time()-($_SESSION['authenticated_at'] ?? 0)>28800) { unset($_SESSION['user_id']); return null; }
+    if (session_remaining()<=0) { unset($_SESSION['user_id']); return null; }
     $row=query('SELECT id,username,display_name,password_hash FROM users WHERE id=?',[$id])->fetch();
     if (!$row || !hash_equals($_SESSION['password_version'] ?? '',hash('sha256',$row['password_hash']))) { unset($_SESSION['user_id']); return null; }
-    return ['id'=>(int)$row['id'],'username'=>$row['username'],'displayName'=>$row['display_name']];
+    return user_profile($row);
 }
 function require_user(): array { require_https(); $u=current_user(); if (!$u) fail(401, 'กรุณาเข้าสู่ระบบ'); return $u; }
 function sign_in(array $row): array {
     start_session(); session_regenerate_id(true);
-    $_SESSION['user_id']=(int)$row['id']; $_SESSION['authenticated_at']=time(); $_SESSION['password_version']=hash('sha256',$row['password_hash']); $_SESSION['csrf']=bin2hex(random_bytes(32));
-    return ['id'=>(int)$row['id'],'username'=>$row['username'],'displayName'=>$row['display_name']];
+    $_SESSION=['active_at'=>time()]; $_SESSION['user_id']=(int)$row['id']; $_SESSION['authenticated_at']=time(); $_SESSION['password_version']=hash('sha256',$row['password_hash']); $_SESSION['csrf']=bin2hex(random_bytes(32));
+    return user_profile($row);
 }
 function json_response($data, int $status=200): void {
+    if ($status<300 && isset($GLOBALS['event'])) {
+        [$actorName,$action,$target]=$GLOBALS['event'];
+        record_event($actorName,$action,$target ?? ($data['id'] ?? null));
+    }
     http_response_code($status); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff');
     if (session_status() === PHP_SESSION_ACTIVE) header('X-CSRF-Token: '.csrf_token());
     echo json_encode($data, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR); exit;

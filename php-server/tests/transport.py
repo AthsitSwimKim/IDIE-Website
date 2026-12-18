@@ -29,7 +29,8 @@ class Client:
             except ValueError: body=body.decode(errors='replace')
             return res.code,body
     def setup(self,token,username='owner',password='Owner-Password-2026'):
-        html=self.opener.open(BASE+'/api/setup.php').read().decode()
+        try: html=self.opener.open(BASE+'/api/setup.php').read().decode()
+        except urllib.error.HTTPError as e: return e.code,e.read().decode()
         csrf=re.search(r'name="csrf" value="([^"]*)"',html).group(1)
         data=urllib.parse.urlencode(dict(csrf=csrf,setupToken=token,username=username,displayName='IDIE Test',password=password,confirmPassword=password)).encode()
         req=urllib.request.Request(BASE+'/api/setup.php',data=data)

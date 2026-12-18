@@ -6,6 +6,7 @@ def check(label,condition):
     assert condition,label
     checks.append(label)
 check('Authenticated login for edge-case checks',c.call('auth/login','POST',{'username':'owner','password':'New-Owner-Password-2026'})[0]==200)
+check('Confirm before account validation',c.call('admin/security/confirm','POST',{'currentPassword':'New-Owner-Password-2026'})[0]==200)
 check('NUL byte in bcrypt password rejected as validation error',c.call('admin/users','POST',{'username':'nul-test','displayName':'Test','password':'long-password\0value'})[0]==400)
 check('Oversized bcrypt password rejected',c.call('admin/users','POST',{'username':'long-test','displayName':'Test','password':'x'*73})[0]==400)
 check('Invalid JSON rejected',c.call('admin/news','POST',raw=b'{bad',headers={'Content-Type':'application/json'})[0]==400)

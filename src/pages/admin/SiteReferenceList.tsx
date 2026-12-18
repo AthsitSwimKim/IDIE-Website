@@ -1,3 +1,4 @@
+import { usesPhpApi } from '@/utils/apiFetch'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge, Button } from '@/components/ui'
@@ -125,8 +126,8 @@ export default function AdminSiteReferenceList() {
 
       <ConfirmDialog
         open={remove.target !== null}
-        title="ลบรายการนี้ถาวร?"
-        confirmLabel="ลบถาวร"
+        title={usesPhpApi ? "ย้ายไปถังขยะ?" : "ลบรายการนี้ถาวร?"}
+        confirmLabel={usesPhpApi ? "ย้ายไปถังขยะ" : "ลบถาวร"}
         busyLabel="กำลังลบ…"
         tone="danger"
         busy={remove.busy}
@@ -134,11 +135,12 @@ export default function AdminSiteReferenceList() {
         onConfirm={() => void remove.confirm()}
         onCancel={remove.cancel}
       >
+        {usesPhpApi ? <p>“{remove.target?.name.th}” จะหายจากหน้าเว็บทันที กู้คืนเป็นฉบับร่างได้ภายใน 30 วันจากหน้าภาพรวม</p> : <>
         <p>
           “{remove.target?.name.th}” จะถูกลบออกจากระบบถาวร และหายจากหน้าลูกค้าอ้างอิงทันที
         </p>
         <p>ไฟล์รูปที่ไม่มีรายการอื่นใช้งานจะถูกลบถาวรด้วย รูปที่ใช้ร่วมกับรายการอื่นจะยังอยู่</p>
-        <p>การลบย้อนกลับไม่ได้ ถ้าไม่แน่ใจให้เปลี่ยนสถานะเป็น “ร่าง” แทนการลบ</p>
+        <p>การลบย้อนกลับไม่ได้ ถ้าไม่แน่ใจให้เปลี่ยนสถานะเป็น “ร่าง” แทนการลบ</p></>}
       </ConfirmDialog>
     </>
   )

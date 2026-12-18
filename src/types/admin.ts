@@ -24,6 +24,8 @@ export interface AdminProject extends Omit<Project, 'cover'> {
 }
 
 export interface AdminUser {
+  remaining?: number
+  absoluteRemaining?: number
   id: number
   username: string
   displayName: string

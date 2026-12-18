@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Optional HTTPS staging only. Merge into IIS customHeaders after checking inherited policies. -->
+<customHeaders>
+  <add name="Content-Security-Policy-Report-Only" value="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; frame-src 'self' https://www.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /csp-report.php"/>
+  <add name="Strict-Transport-Security" value="max-age=300"/>
+</customHeaders>
