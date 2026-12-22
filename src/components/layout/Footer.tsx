@@ -37,7 +37,7 @@ export function Footer() {
   const { data: company } = useAsyncData(getCompany)
 
   return (
-    <footer className="bg-navy-900 text-white/70" data-tone="dark">
+    <footer className="site-footer bg-navy-900 text-white/80" data-tone="dark">
       <Container>
         {/*
           ท้ายเว็บเรียงสี่คอลัมน์ตั้งแต่ `xl` (1280px) ขึ้นไปเท่านั้น ต่ำกว่านั้นเป็นสองคอลัมน์
@@ -126,7 +126,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-white/10 py-6 text-xs text-white/50">
+        <div className="border-t border-white/10 py-6 text-xs text-white/70">
           <p>
             © {new Date().getFullYear()} {COMPANY_NAME} · {t(ui.footer.rights)}
           </p>

@@ -35,22 +35,22 @@ export function EmptyState({ icon, title, body, children, className }: EmptyStat
   return (
     <div
       className={cn(
-        'border-line/60 bg-surface rounded-card shadow-card mx-auto max-w-2xl border',
-        'px-6 py-16 text-center sm:px-10',
+        'border-line bg-surface-alt rounded-card border',
+        'p-6 sm:p-10',
         className,
       )}
     >
-      {icon && <div className="text-steel/70 mb-7 flex justify-center">{icon}</div>}
+      {icon && <div className="text-primary-600 mb-5">{icon}</div>}
 
       <h2 className="text-navy-900 text-h3 font-semibold text-balance">{title}</h2>
 
       {body && (
-        <p className="text-ink-muted mx-auto mt-4 max-w-[44ch] leading-relaxed text-pretty">
+        <p className="text-ink-muted mt-3 max-w-prose leading-relaxed text-pretty">
           {body}
         </p>
       )}
 
-      {children && <div className="mt-9 flex flex-wrap justify-center gap-3">{children}</div>}
+      {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}
     </div>
   )
 }

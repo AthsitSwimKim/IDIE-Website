@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/sections/PageHero'
 import { useEffect, useId, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button, Heading, Lightbox, Section } from '@/components/ui'
@@ -142,28 +143,34 @@ export default function Contact() {
     <>
       <Seo title={ui.contact.title} description={ui.contact.lead} />
 
-      <Section tone="alt" spacing="sm" className="page-intro">
-        <Heading level={1} eyebrow="CONTACT US">
+      <PageHero scene="engineer">
+        <Heading level={1}>
           {t(ui.contact.title)}
         </Heading>
-        <p className="text-ink-muted mt-4 max-w-prose text-lg">{t(ui.contact.lead)}</p>
-      </Section>
+        <p className="text-white/85 mt-4 max-w-prose text-lg">{t(ui.contact.lead)}</p>
+      </PageHero>
 
       <Section spacing="sm">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-16">
           <div>
             <Heading level={2}>{t(ui.contact.infoHeading)}</Heading>
 
             {company && (
-              <dl className="border-line divide-line mt-6 divide-y border-t border-b">
-                <div className="py-5">
-                  <dt className="text-eyebrow text-ink-muted uppercase">
+              <dl className="spec-list border-line divide-line mt-6 divide-y border-t border-b">
+                <div className="relative py-5 pl-12">
+                  <svg aria-hidden="true" className="text-primary-600 absolute top-5 left-0 size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0ZM15 10a3 3 0 11-6 0 3 3 0 016 0Z" />
+                  </svg>
+                  <dt className="text-sm font-semibold text-navy-900">
                     {t(ui.contact.address)}
                   </dt>
                   <dd className="mt-2">{t(company.address)}</dd>
                 </div>
-                <div className="py-5">
-                  <dt className="text-eyebrow text-ink-muted uppercase">{t(ui.contact.phone)}</dt>
+                <div className="relative py-5 pl-12">
+                  <svg aria-hidden="true" className="text-primary-600 absolute top-5 left-0 size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 3h4l2 6-3 2q2 4 6 6l2-3 6 2v4q0 2-3 2C10 21 3 14 2 6Q2 3 4 3Z" />
+                  </svg>
+                  <dt className="text-sm font-semibold text-navy-900">{t(ui.contact.phone)}</dt>
                   <dd className="mt-2 space-y-1">
                     {company.phone.map((number) => (
                       <p key={number}>
@@ -180,8 +187,11 @@ export default function Contact() {
                     </p>
                   </dd>
                 </div>
-                <div className="py-5">
-                  <dt className="text-eyebrow text-ink-muted uppercase">{t(ui.contact.email)}</dt>
+                <div className="relative py-5 pl-12">
+                  <svg aria-hidden="true" className="text-primary-600 absolute top-5 left-0 size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 5h18v14H3ZM3 6l9 7 9-7" />
+                  </svg>
+                  <dt className="text-sm font-semibold text-navy-900">{t(ui.contact.email)}</dt>
                   <dd className="mt-2">
                     {company.email.map((address) => (
                       <p key={address}>
@@ -195,8 +205,11 @@ export default function Contact() {
                     ))}
                   </dd>
                 </div>
-                <div className="py-5">
-                  <dt className="text-eyebrow text-ink-muted uppercase">
+                <div className="relative py-5 pl-12">
+                  <svg aria-hidden="true" className="text-primary-600 absolute top-5 left-0 size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0ZM4 21a8 7 0 0116 0" />
+                  </svg>
+                  <dt className="text-sm font-semibold text-navy-900">
                     {t(ui.contact.contactPerson)}
                   </dt>
                   <dd className="mt-2">
@@ -221,7 +234,7 @@ export default function Contact() {
                   `loading="lazy"` สำคัญกว่าปกติที่นี่ เพราะ embed ของ Google ดึงสคริปต์
                   และคุกกี้จาก third party — เลื่อนไปให้เกิดตอนผู้ใช้เลื่อนมาถึงจริงเท่านั้น
                 */}
-                <div className="rounded-card border-line mt-5 aspect-[4/3] overflow-hidden border">
+                <div className="rounded-card border-line mt-5 aspect-[4/3] overflow-hidden border shadow-card">
                   <iframe
                     src={company.mapEmbedUrl}
                     title={t(ui.contact.mapTitle)}

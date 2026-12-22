@@ -1,69 +1,60 @@
-import { Button, KeepPhrases, Section } from '@/components/ui'
+import { ArrowRight, Button, Container, Section } from '@/components/ui'
 import { useLocale } from '@/hooks/useLocale'
 import { ui } from '@/data'
 import { yearsOfExperience } from '@/config'
 
 export function HomeHero() {
   const { t } = useLocale()
-  const years = yearsOfExperience()
 
   return (
-    <Section tone="dark" spacing="none" className="home-hero blueprint-grid overflow-hidden">
-      <div className="home-hero-layout">
-        <div>
-          <p className="text-eyebrow text-accent-glow flex items-center gap-2.5 uppercase">
-            <span aria-hidden="true" className="bg-accent-glow inline-block h-px w-6 shrink-0" />
-            ID Industrial Engineering Co.,Ltd.
+    <Section tone="dark" spacing="none" bleed className="home-hero isolate overflow-hidden">
+      <img
+        src="/images/home/intron-x-cover.webp"
+        alt=""
+        fetchPriority="high"
+        className="hero-intron absolute -z-20 max-md:inset-0 max-md:size-full max-md:object-cover max-md:object-right"
+      />
+      <Container className="hero-layout">
+        <div className="hero-copy">
+          <p className="flex items-center gap-3 text-eyebrow uppercase">
+            <span aria-hidden="true" className="h-0.5 w-10 bg-primary-300" />
+            <span>ID Industrial Engineering<span className="hidden sm:inline"> Co., Ltd.</span></span>
           </p>
-          <h1 className="home-hero-title mt-5 font-bold text-balance">
-            <KeepPhrases>{t(ui.home.heroTitle)}</KeepPhrases>
+          <h1 className="mt-6 font-bold text-balance">
+            {t({ th: 'ระบบสื่อสารอุตสาหกรรม', en: 'Industrial Communication' })}
+            <br />
+            {t({ th: 'และสัญญาณเตือนภัย', en: '& Safety Signalling' })}
           </h1>
-          <p className="home-hero-lead mt-6 max-w-xl text-white/80">
-            <KeepPhrases>{t(ui.home.heroLead)}</KeepPhrases>
+          <p className="hero-lead">
+            {t({
+              th: 'ออกแบบ จัดหา ติดตั้ง และดูแลระบบสื่อสารและสัญญาณเตือนภัยสำหรับโรงงานอุตสาหกรรมและพื้นที่อันตราย',
+              en: 'We design, supply, install and maintain communication and alarm systems for industrial plants and hazardous areas.',
+            })}
           </p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button to="/contact" variant="onDark" size="lg" withArrow>
-              {t(ui.actions.consultEngineer)}
+          <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4">
+            <Button to="/contact" size="lg" withArrow>
+              {t(ui.nav.contact)}
             </Button>
-            <Button
-              to="/services"
-              size="lg"
-              variant="outline"
-              className="border-white/40! text-white! hover:bg-white/10! active:bg-white/15!"
-            >
+            <Button to="/services" size="lg" variant="outline"
+              className="border-white/65! bg-black/10 text-white! hover:bg-white/15!">
               {t(ui.home.viewServices)}
             </Button>
           </div>
-
-          <div className="mt-9 flex items-center gap-4 border-t border-white/20 pt-5">
-            <span className="stat-figure shrink-0 whitespace-nowrap text-4xl font-semibold text-white">{years}+</span>
-            <p className="text-sm text-white/75">
-              {t(ui.home.heroExperience)}
-              <span className="mt-0.5 block text-xs text-white/60">
-                {t(ui.home.heroLocation)}
-              </span>
-            </p>
-          </div>
         </div>
-
-        <figure className="home-hero-visual">
-          <img
-            src="/images/home/intron-x-cover.webp"
-            srcSet="/images/home/intron-x-cover-600.webp 1x, /images/home/intron-x-cover.webp 2x"
-            alt={t(ui.home.heroImageAlt)}
-            width={1200}
-            height={1409}
-            fetchPriority="high"
-            decoding="async"
-            className="home-hero-image rounded-card border border-white/20"
-          />
-          <figcaption className="mt-4 flex w-full max-w-sm items-center justify-between gap-4 text-sm">
-            <span className="font-semibold tracking-wide">INTRON-X</span>
-            <span className="text-xs text-white/65">INDUSTRONIC</span>
-          </figcaption>
-        </figure>
-      </div>
+        <div className="flex items-center gap-4 pb-8 sm:gap-6 sm:pb-10">
+          <span className="shrink-0 whitespace-nowrap text-4xl font-semibold tracking-tight sm:text-5xl">{yearsOfExperience()}+</span>
+          <div className="border-l border-white/40 pl-4 text-sm sm:pl-6">
+            {t(ui.home.heroExperience)}
+            <div className="text-xs text-white/80">{t(ui.home.heroLocation)}</div>
+          </div>
+          <a href="#brands" className="ml-auto hidden items-center gap-3 text-sm sm:flex">
+            {t({ th: 'เลื่อนลง', en: 'Scroll down' })}
+            <span className="grid size-11 place-items-center rounded-full border border-white/60 transition-colors hover:bg-white/20">
+              <ArrowRight aria-hidden="true" className="size-5 rotate-90" />
+            </span>
+          </a>
+        </div>
+      </Container>
     </Section>
   )
 }

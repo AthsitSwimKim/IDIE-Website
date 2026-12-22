@@ -106,7 +106,7 @@ export function Bilingual({
     return (
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label htmlFor={fieldId} className="text-ink-muted text-eyebrow uppercase">
+          <label htmlFor={fieldId} className="admin-language">
             {lang === 'th' ? 'ไทย' : 'English'}
           </label>
           {error && (
@@ -274,7 +274,7 @@ export function ImageField({
       <p className="text-ink text-sm font-medium">{label}</p>
       {hint && <p className="text-ink-muted mt-0.5 text-xs">{hint}</p>}
 
-      <div className="border-line mt-2 rounded border p-4">
+      <div className="border-primary-200 bg-primary-50/40 mt-2 rounded-card border border-dashed p-4">
         {value ? (
           <div className="flex flex-wrap items-start gap-4">
             <img
@@ -283,7 +283,7 @@ export function ImageField({
               alt=""
               className="border-line bg-surface-alt h-24 w-36 rounded border object-contain"
             />
-            <div className="min-w-56 flex-1">
+            <div className="min-w-[min(100%,14rem)] flex-1">
               <p className="text-ink-muted text-xs">
                 {value.width && value.height ? `${value.width}×${value.height} · ` : ''}
                 {value.src.replace('/uploads/', '')}
@@ -398,7 +398,7 @@ export function GalleryField({
                 alt=""
                 className="border-line bg-surface-alt h-20 w-28 rounded border object-contain"
               />
-              <div className="min-w-56 flex-1">
+              <div className="min-w-[min(100%,14rem)] flex-1">
                 <Bilingual
                   name={`gallery.${index}.alt`}
                   label={`คำบรรยายภาพที่ ${index + 1}`}

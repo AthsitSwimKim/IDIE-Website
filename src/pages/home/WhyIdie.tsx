@@ -1,5 +1,5 @@
 import type { ReactElement, SVGProps } from 'react'
-import { Card, Heading, IconFrame, KeepPhrases, Reveal, Section } from '@/components/ui'
+import { Heading, IconFrame, KeepPhrases, Reveal, Section } from '@/components/ui'
 import { AwardIcon, MapPinIcon, ShieldAlertIcon, TargetIcon } from '@/components/ui/icons'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { useLocale } from '@/hooks/useLocale'
@@ -37,7 +37,7 @@ export function WhyIdie() {
   if (!valueProps?.length) return null
 
   return (
-    <Section>
+    <Section className="why-panel">
       <div className="max-w-2xl">
         <Heading level={2} eyebrow="WHY IDIE">
           {t(ui.home.whyTitle)}
@@ -50,24 +50,13 @@ export function WhyIdie() {
         ระยะ 40px เท่าเดิมใกล้เคียงกับช่องไฟระหว่างการ์ด (24px) มากเกินไป
         ตาจึงอ่านหัวเรื่องกับการ์ดต่อกันเป็นก้อนเดียว 48px แยกสองกลุ่มออกจากกันชัดขึ้น
       */}
-      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="why-grid grid gap-x-8 gap-y-6 sm:grid-cols-2">
         {valueProps.map((prop, index) => {
           const Icon = ICONS[prop.icon]
 
           return (
             <Reveal key={prop.id} delay={index * 60}>
-              {/*
-                มีเงานุ่มชุดเดียวกับแถบ Engineering Highlights — การ์ดขาวขอบเทาจาง
-                บนพื้นขาวของ section แทบไม่มีขอบเขตให้เห็น เงาทำหน้าที่ยกการ์ดขึ้นมาจากพื้น
-
-                `hoverLift` เปิดตามที่เจ้าของงานสั่ง ทั้งที่การ์ดไม่ได้เป็นลิงก์ —
-                ข้อควรระวังคือการขยับตอนชี้เมาส์เป็นสัญญาณที่ผู้ใช้ตีความว่ากดได้
-                ถ้าวันหลังมีคนรายงานว่า "กดแล้วไม่ไปไหน" ต้นเหตุอยู่ตรงนี้
-
-                pb-8 ทับ p-6 เฉพาะขอบล่าง — การ์ดใบที่ยาวที่สุดตัดสินความสูงของทั้งแถว
-                ขอบล่าง 24px เท่าขอบบนจึงดูแน่นกว่าที่ควร ทั้งที่ใบอื่นเหลือที่ว่างเยอะ
-              */}
-              <Card hoverLift className="shadow-card h-full p-6 pb-8">
+              <div className="why-item border-line border-t pt-6">
                 <IconFrame size="sm">
                   {/*
                     ไอคอน 24px ในกรอบ 40px — 20px เดิมเหลือที่ว่างรอบตัวมากจนไอคอนดูลอย
@@ -80,7 +69,7 @@ export function WhyIdie() {
                     <span aria-hidden="true" className="bg-primary-600 size-2 rounded-full" />
                   )}
                 </IconFrame>
-                <h3 className="text-h3 mt-5 font-semibold">{t(prop.title)}</h3>
+                <h3 className="text-xl mt-4 font-semibold">{t(prop.title)}</h3>
                 {/*
                   ชิดซ้าย ไม่ใช่ชิดขอบสองข้างแบบหน้าบริการ — คอลัมน์นี้กว้าง 228px
                   ได้แค่ 20–29 ตัวอักษรต่อบรรทัด ส่วนต่างที่ต้องเฉลี่ยจึงตกที่ช่องไฟเยอะมาก
@@ -98,7 +87,7 @@ export function WhyIdie() {
                 <p className="text-ink-muted mt-3">
                   <KeepPhrases>{t(prop.description)}</KeepPhrases>
                 </p>
-              </Card>
+              </div>
             </Reveal>
           )
         })}

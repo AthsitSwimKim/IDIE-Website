@@ -8,7 +8,8 @@
  */
 import { useEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { CloseIcon } from '@/components/ui'
+import { CatalogSearch } from './CatalogSearch'
+import { Button, CloseIcon } from '@/components/ui'
 import { LocaleSwitch } from '@/components/layout/LocaleSwitch'
 import { navItems } from '@/components/layout/nav-items'
 import { useLocale } from '@/hooks/useLocale'
@@ -48,12 +49,18 @@ export function MobileMenu({ open, onClose, triggerRef }: MobileMenuProps) {
   // ล็อค scroll ของหน้าเบื้องหลัง
   useEffect(() => {
     if (!open) return
+    const desktop = window.matchMedia('(min-width: 80rem)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) onClose()
+    }
+    desktop.addEventListener('change', closeOnDesktop)
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
+      desktop.removeEventListener('change', closeOnDesktop)
       document.body.style.overflow = previous
     }
-  }, [open])
+  }, [open, onClose])
 
   // Esc ปิด + trap focus ภายใน panel
   useEffect(() => {
@@ -93,7 +100,7 @@ export function MobileMenu({ open, onClose, triggerRef }: MobileMenuProps) {
   // คืน focus ให้ปุ่มที่เปิดเมนู หลังปิดแล้วเท่านั้น
   const wasOpen = useRef(false)
   useEffect(() => {
-    if (wasOpen.current && !open) triggerRef.current?.focus()
+    if (wasOpen.current && !open) triggerRef.current?.focus({ preventScroll: true })
     wasOpen.current = open
   }, [open, triggerRef])
 
@@ -149,12 +156,14 @@ export function MobileMenu({ open, onClose, triggerRef }: MobileMenuProps) {
           </button>
         </div>
 
-        <nav aria-label={t(ui.labels.menu)} className="flex-1 overflow-y-auto px-5 py-4">
+        <nav aria-label={t(ui.labels.menu)} className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          {open && <div className="mb-4"><CatalogSearch onClose={onClose} /></div>}
           <ul className="space-y-1">
-            {navItems.map((item) => (
+            {navItems.filter(item => item.to !== '/contact').map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
+                  onClick={onClose}
                   end={item.end}
                   className={({ isActive }) =>
                     cn(
@@ -174,6 +183,7 @@ export function MobileMenu({ open, onClose, triggerRef }: MobileMenuProps) {
                         <li key={child.to}>
                           <NavLink
                             to={child.to}
+                            onClick={onClose}
                             className={({ isActive }) =>
                               cn(
                                 'flex min-h-11 items-center rounded px-3 text-sm',
@@ -193,6 +203,9 @@ export function MobileMenu({ open, onClose, triggerRef }: MobileMenuProps) {
             ))}
           </ul>
         </nav>
+        <div className="border-line border-t p-4">
+          <Button to="/contact" fullWidth withArrow onClick={onClose}>{t(ui.nav.contact)}</Button>
+        </div>
       </div>
     </div>
   )

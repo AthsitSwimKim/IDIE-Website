@@ -1,3 +1,4 @@
+import { useListTools } from './components/ListTools'
 import { usesPhpApi } from '@/utils/apiFetch'
 import { AccountSecurity, ActivityLog } from './Security'
 import { useCallback, useState } from 'react'
@@ -54,9 +55,10 @@ export default function AdminUsersPage() {
 
       {data && <AccountTable accounts={data} me={me ?? null} onChanged={reload} />}
 
-      <CreateAccountCard onCreated={reload} />
-
-      <ChangeOwnPasswordCard />
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
+        <CreateAccountCard onCreated={reload} />
+        <ChangeOwnPasswordCard />
+      </div>
       {usesPhpApi && <ActivityLog />}
     </>
   )
@@ -77,6 +79,10 @@ function AccountTable({
 }) {
   // บัญชีที่กำลังตั้งรหัสใหม่ให้ — เก็บทั้งแถวไว้เพื่อเอาชื่อไปเตือนในฟอร์มว่ากำลังตั้งของใคร
   const [resetting, setResetting] = useState<AdminAccount | null>(null)
+  const { results, controls } = useListTools(
+    accounts,
+    item => [item.username, item.displayName],
+  )
   const remove = useDeleteConfirm<AdminAccount>(
     (account) => adminUsers.remove(account.id),
     onChanged,
@@ -84,7 +90,8 @@ function AccountTable({
 
   return (
     <>
-      <div className="border-line bg-surface rounded-card mt-6 overflow-x-auto border">
+      <div className="border-line bg-surface rounded-card admin-table mt-6 overflow-x-auto border">
+        {controls}
         <table className="w-full text-sm">
           <thead className="border-line text-ink-muted border-b">
             <tr>
@@ -103,11 +110,11 @@ function AccountTable({
             </tr>
           </thead>
           <tbody className="divide-line divide-y">
-            {accounts.map((account) => {
+            {results.map((account) => {
               const isMe = account.id === me?.id
               return (
                 <tr key={account.id}>
-                  <td className="px-4 py-3 font-medium">
+                  <td data-label="ชื่อผู้ใช้" className="px-4 py-3 font-medium">
                     {account.username}
                     {/* ป้ายนี้กันการเผลอกดลบหรือตั้งรหัสของตัวเองโดยไม่ทันดู */}
                     {isMe && (
@@ -116,10 +123,10 @@ function AccountTable({
                       </span>
                     )}
                   </td>
-                  <td className="text-ink-muted px-4 py-3">{account.displayName}</td>
-                  <td className="text-ink-muted px-4 py-3">{formatDate(account.createdAt)}</td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <div className="flex justify-end gap-1">
+                  <td data-label="ชื่อที่แสดง" className="text-ink-muted px-4 py-3">{account.displayName}</td>
+                  <td data-label="สร้างเมื่อ" className="text-ink-muted px-4 py-3">{formatDate(account.createdAt)}</td>
+                  <td data-label="จัดการ" className="px-4 py-3 text-right whitespace-nowrap">
+                    <div className="flex flex-wrap justify-end gap-1">
                       <Button variant="ghost" size="sm" onClick={() => setResetting(account)} disabled={isMe} title={isMe ? 'ใช้ฟอร์มเปลี่ยนรหัสผ่านของคุณด้านล่าง' : undefined}>
                         ตั้งรหัสใหม่
                       </Button>
@@ -316,7 +323,7 @@ function CreateAccountCard({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <section className="border-line bg-surface rounded-card mt-10 border p-6">
+    <section className="border-line bg-surface rounded-card border p-6">
       <h2 className="text-lg font-semibold">เพิ่มบัญชีใหม่</h2>
       <p className="text-ink-muted mt-1 text-sm">
         บัญชีที่สร้างจากหน้านี้เข้าหลังบ้านได้ทันที และแก้ข้อมูลได้เท่ากับบัญชีของคุณ
@@ -423,7 +430,7 @@ function ChangeOwnPasswordCard() {
   }
 
   return (
-    <section className="border-line bg-surface rounded-card mt-6 border p-6">
+    <section className="border-line bg-surface rounded-card border p-6">
       <h2 className="text-lg font-semibold">เปลี่ยนรหัสผ่านของฉัน</h2>
       <p className="text-ink-muted mt-1 text-sm">
         ต้องกรอกรหัสเดิมด้วย · เปลี่ยนแล้วเครื่องอื่นที่ล็อกอินค้างไว้จะหลุดออกจากระบบ

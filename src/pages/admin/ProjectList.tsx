@@ -1,3 +1,4 @@
+import { useListTools } from './components/ListTools'
 import { usesPhpApi } from '@/utils/apiFetch'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -12,6 +13,11 @@ import { INDUSTRY_LABEL } from '@/pages/admin/industryLabels'
 export default function AdminProjectList() {
   const [reloadKey, setReloadKey] = useState(0)
   const { data, loading, error } = useAsyncData(adminProjects.list, [reloadKey])
+  const { results, controls } = useListTools(
+    data,
+    item => [item.name, item.slug, item.client, INDUSTRY_LABEL[item.industry], item.year],
+    item => item.status,
+  )
   const remove = useDeleteConfirm<AdminProject>(
     (item) => adminProjects.remove(item.id),
     () => setReloadKey((key) => key + 1),
@@ -50,7 +56,8 @@ export default function AdminProjectList() {
       )}
 
       {data && data.length > 0 && (
-        <div className="border-line bg-surface rounded-card mt-6 overflow-x-auto border">
+        <div className="border-line bg-surface rounded-card admin-table mt-6 overflow-x-auto border">
+        {controls}
           <table className="w-full text-sm">
             <thead className="border-line text-ink-muted border-b">
               <tr>
@@ -63,9 +70,9 @@ export default function AdminProjectList() {
               </tr>
             </thead>
             <tbody className="divide-line divide-y">
-              {data.map((item) => (
+              {results.map((item) => (
                 <tr key={item.id}>
-                  <td className="px-4 py-3">
+                  <td data-label="ชื่อผลงาน" className="px-4 py-3">
                     <Link
                       to={`/admin/projects/${item.id}`}
                       className="text-primary-600 font-medium hover:underline"
@@ -76,23 +83,23 @@ export default function AdminProjectList() {
                       /projects/{item.slug}
                     </span>
                   </td>
-                  <td className="text-ink-muted px-4 py-3">{item.client.th}</td>
-                  <td className="text-ink-muted px-4 py-3">{INDUSTRY_LABEL[item.industry]}</td>
-                  <td className="text-ink-muted px-4 py-3">{item.year ?? '—'}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="ลูกค้า" className="text-ink-muted px-4 py-3">{item.client.th}</td>
+                  <td data-label="อุตสาหกรรม" className="text-ink-muted px-4 py-3">{INDUSTRY_LABEL[item.industry]}</td>
+                  <td data-label="ปี" className="text-ink-muted px-4 py-3">{item.year ?? '—'}</td>
+                  <td data-label="สถานะ" className="px-4 py-3">
                     {item.status === 'published' ? (
                       <Badge tone="brand">เผยแพร่แล้ว</Badge>
                     ) : (
                       <Badge>ร่าง</Badge>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <td data-label="จัดการ" className="px-4 py-3 text-right whitespace-nowrap">
                     {/*
                       ปุ่มแก้ไขซ้ำกับลิงก์ที่ชื่อรายการ แต่จงใจให้มี — คนที่ไม่คุ้นตารางแบบนี้
                       จะมองหาปุ่มในคอลัมน์ "จัดการ" ไม่ได้เดาว่าต้องกดที่ชื่อ และการมีปุ่ม
                       แก้ไขคู่กับปุ่มลบทำให้ปุ่มลบไม่ใช่ปุ่มเดียวที่กดได้ในแถว
                     */}
-                    <div className="flex justify-end gap-1">
+                    <div className="flex flex-wrap justify-end gap-1">
                       <Button variant="ghost" size="sm" to={`/admin/projects/${item.id}`}>
                         แก้ไข
                       </Button>

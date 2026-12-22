@@ -182,7 +182,7 @@ export default function AdminProjectEdit() {
   )
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="admin-editor" onSubmit={handleSubmit}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-h3 font-semibold">{isNew ? 'เพิ่มผลงานใหม่' : 'แก้ไขผลงาน'}</h1>
         {actions}

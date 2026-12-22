@@ -18,9 +18,9 @@ export function ContactCta() {
   const phone = company?.phone[0]
 
   return (
-    <Section tone="dark" spacing="lg" className="blueprint-grid">
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="text-eyebrow text-accent-glow flex items-center justify-center gap-2.5 uppercase">
+    <Section tone="dark" spacing="lg" className="blueprint-grid contact-band">
+      <div className="max-w-3xl">
+        <p className="text-eyebrow text-accent-glow flex items-center gap-2.5 uppercase">
           <span aria-hidden="true" className="bg-accent-glow inline-block h-px w-6" />
           Contact
         </p>
@@ -34,9 +34,9 @@ export function ContactCta() {
           {t(ui.home.contactCtaTitle)}
         </h2>
 
-        <p className="mx-auto mt-6 max-w-xl text-white/70">{t(ui.home.contactCtaLead)}</p>
+        <p className="mt-6 max-w-xl text-white/70">{t(ui.home.contactCtaLead)}</p>
 
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
+        <div className="mt-9 flex flex-wrap gap-3">
           <Button to="/contact" variant="onDark" size="lg" withArrow>
             {t(ui.actions.contactInquiry)}
           </Button>

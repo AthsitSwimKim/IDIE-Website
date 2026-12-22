@@ -20,7 +20,7 @@ export function IndustriesServed() {
   if (!industries?.length) return null
 
   return (
-    <Section tone="dark" className="blueprint-grid">
+    <Section tone="dark" className="sector-index">
       <div className="max-w-2xl">
         <Heading level={2} eyebrow="INDUSTRIES WE SERVE">
           {t(ui.home.industriesTitle)}
@@ -36,21 +36,16 @@ export function IndustriesServed() {
         </p>
       </div>
 
-      {/*
-        สามคอลัมน์ ไม่ใช่สี่ — รายการมีเก้าอุตสาหกรรมหลังเพิ่มโรงงานเหล็กเข้ามา
-        ซึ่งลงตัวพอดีสามแถวที่ 3 คอลัมน์ แต่จะเหลือเศษหนึ่งใบโดด ๆ ที่ 4 คอลัมน์
-        คอลัมน์ที่กว้างขึ้นยังทำให้คำอธิบายไทยไม่ต้องตัดคำถี่เท่าเดิมด้วย
-      */}
-      <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="sector-list">
         {industries.map((industry, index) => (
           <li key={industry.slug}>
-            <Reveal delay={index * 50}>
-              <span
-                aria-hidden="true"
-                className="bg-accent-glow/70 mb-4 block h-px w-full max-w-16"
-              />
-              <h3 className="text-h3 font-semibold text-white">{t(industry.name)}</h3>
-              <p className="mt-2 text-white/60">{t(industry.description)}</p>
+            <Reveal className="sector-entry" delay={index * 35}>
+              <div aria-hidden="true" className="stat-figure text-accent-glow mb-4 flex items-center gap-4 text-sm font-semibold">
+                {String(index + 1).padStart(2, '0')}
+                <span className="h-px flex-1 bg-white/25" />
+              </div>
+              <h3 className="text-xl font-semibold text-white">{t(industry.name)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/80">{t(industry.description)}</p>
             </Reveal>
           </li>
         ))}

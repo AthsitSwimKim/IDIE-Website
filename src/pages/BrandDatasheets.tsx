@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/sections/PageHero'
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import type { Datasheet } from '@/types/content'
@@ -67,38 +68,15 @@ export default function BrandDatasheets() {
         }}
       />
 
-      <Section tone="alt" spacing="lg">
+      <PageHero parent="brands">
         <Heading level={1} eyebrow={brand.name}>
           {t(ui.datasheets.title)}
         </Heading>
-        {/* จอง 2 บรรทัดเท่าหน้าเกี่ยวกับเรา — บล็อกหัวของสองหน้านี้ต้องสูงเท่ากัน */}
-        <p className="text-ink-muted mt-4 max-w-prose md:min-h-[3.5em]">{t(ui.datasheets.lead)}</p>
-      </Section>
+        <p className="text-white/85 mt-4 max-w-prose">{t(ui.datasheets.lead)}</p>
+      </PageHero>
 
       <Section spacing="md">
-        {/*
-          ปุ่มสองตัวนี้เคยอยู่ในบล็อกหัวสีเทา ทำให้บล็อกสูงกว่าหน้าเกี่ยวกับเรา 48px
-          ย้ายลงมาอยู่ต้นส่วนเนื้อหาแทน บล็อกหัวของทุกหน้าจึงสูงเท่ากัน
-        */}
-        {/*
-          สองปุ่มนี้เคยเป็น ghost ทั้งคู่ คือตัวหนังสือสีน้ำเงินไม่มีขอบไม่มีพื้น
-          วางเรียงกันบนพื้นเทาอ่อน จึงอ่านเหมือนข้อความสองก้อนลอย ๆ มากกว่าปุ่ม
-          และแยกไม่ออกว่าอันไหนสำคัญกว่ากัน
-
-          แยกน้ำหนักให้ต่างกัน: ปุ่มย้อนกลับยังเป็น ghost เพราะเป็นทางหนีออกจากหน้า
-          ไม่ใช่สิ่งที่อยากให้กด ส่วนศูนย์ดาวน์โหลดของผู้ผลิตใส่ขอบ (outline)
-          เพราะเป็นปลายทางที่มีประโยชน์จริงเมื่อหาเอกสารในหน้านี้ไม่เจอ
-        */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/*
-            ลูกศรอยู่หน้าข้อความและหมุน 180° ให้ชี้กลับ — ใช้ไอคอนตัวเดียวกับทั้งเว็บ
-            ไม่เพิ่มไอคอนใหม่ เพราะ ArrowRight เป็นเส้นตรงสมมาตร หมุนแล้วได้ลูกศรซ้าย
-            ที่มีน้ำหนักเส้นเท่าเดิมเป๊ะ
-          */}
-          <Button to="/brands" variant="ghost">
-            <ArrowRight aria-hidden="true" className="size-4 shrink-0 rotate-180" />
-            {t(ui.datasheets.backToBrands)}
-          </Button>
+        <div>
           {downloadCentre && (
             <Button href={downloadCentre} target="_blank" variant="outline">
               {t(ui.datasheets.downloadCentre)}
@@ -117,7 +95,7 @@ export default function BrandDatasheets() {
           ช่องค้นหาไม่ได้อยู่ในฟอร์มที่ต้องกดส่ง — กรองทันทีขณะพิมพ์
           เพราะข้อมูลอยู่ในเครื่องแล้ว การบังคับให้กด "ค้นหา" ไม่ได้ทำให้เร็วขึ้น
         */}
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="content-toolbar mt-8 flex flex-wrap items-end justify-between gap-4">
           <label className="block w-full max-w-sm">
             <span className="text-eyebrow text-ink-muted uppercase">
               {t(ui.datasheets.searchLabel)}
@@ -144,7 +122,7 @@ export default function BrandDatasheets() {
           เรียงต่อกัน เส้นขอบของกล่องที่ติดกันซ้อนเป็นเส้นเดียว หัวข้อสีน้ำเงินเข้ม
           และสว่างขึ้นตอนกาง ลูกศรชี้เฉียงลงเมื่อปิด หมุนเป็นชี้ขวาเมื่อเปิด
         */}
-        <div className="mt-10 space-y-[-1px]">
+        <div className="mt-7 space-y-3">
           {visible.map((group) => (
             /*
               ใช้ <details> ของเบราว์เซอร์ ไม่ได้เขียน accordion เอง — ได้การกดด้วย
@@ -171,7 +149,7 @@ export default function BrandDatasheets() {
                 พอตั้งชื่อกลุ่ม ทั้งสองชั้นแยกขาดจากกัน — แถวหมวดตอบเฉพาะ /category
                 การ์ดตอบเฉพาะ /card
               */
-              className="border-line group/category relative border"
+              className="border-line group/category rounded-card relative border open:border-primary-200 open:shadow-card"
             >
               {/*
                 **ลูกศรกวาดจากเฉียงเป็นแนวนอนตอนเอาเมาส์ไปแตะ** — ลอกพฤติกรรมจาก
@@ -186,7 +164,7 @@ export default function BrandDatasheets() {
                 `transform` เหมือนเวอร์ชันก่อน ถ้าใส่ transform ลูกศรจะกระโดดทันที
                 โดยไม่มีการไล่ ซึ่งดูเหมือนโค้ดพัง มากกว่าดูเป็นของที่ตั้งใจ
               */}
-              <summary className="focus-visible:outline-primary-600 flex cursor-pointer list-none items-center gap-3.5 px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+              <summary className="rounded-card transition-colors hover:bg-primary-50 group-open/category:bg-primary-50 focus-visible:outline-primary-600 flex cursor-pointer list-none items-center gap-3.5 px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
                 <ArrowRight
                   aria-hidden="true"
                   className="text-primary-800 group-hover/category:text-primary-600 group-open/category:text-primary-600 size-4 shrink-0 rotate-45 transition-[rotate,color] duration-350 ease-(--ease-out-expo) group-hover/category:rotate-0 group-open/category:rotate-0 motion-reduce:transition-none"
@@ -199,7 +177,7 @@ export default function BrandDatasheets() {
                 </span>
               </summary>
 
-              <ul className="grid grid-cols-2 gap-6 px-4 pb-8 sm:grid-cols-3 lg:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-5 px-4 py-6 sm:grid-cols-3 lg:grid-cols-4">
                 {group.items.map((sheet) => (
                   <li key={sheet.id}>
                     <DatasheetCard sheet={sheet} />

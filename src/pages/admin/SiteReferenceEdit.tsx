@@ -159,7 +159,7 @@ export default function AdminSiteReferenceEdit() {
   )
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="admin-editor" onSubmit={handleSubmit}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-h3 font-semibold">
           {isNew ? 'เพิ่มรายการอ้างอิงใหม่' : 'แก้ไขรายการอ้างอิง'}
@@ -174,7 +174,7 @@ export default function AdminSiteReferenceEdit() {
         </output>
       )}
 
-      <div className="mt-8 space-y-8">
+      <div className="border-line bg-surface rounded-card mt-6 space-y-6 border p-6">
         <Bilingual
           name="name"
           label="ชื่อโครงการ"

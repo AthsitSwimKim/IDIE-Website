@@ -71,7 +71,7 @@ export function SessionGuard({ user }: { user: AdminUser }) {
     <div className="space-y-4 p-6"><h2>เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง</h2>
       <Button onClick={()=>window.location.replace('/admin/login')}>เข้าสู่ระบบอีกครั้ง</Button>
     </div></div>
-  return <aside role="alert" className="fixed inset-x-4 bottom-4 z-[150] mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-900 p-4 text-white shadow-lg">
+  return <aside role="alert" className="fixed inset-x-4 bottom-4 z-[150] mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-lg bg-navy-900 p-4 text-white shadow-lg">
     <span>เหลือเวลา {Math.floor(left/60)}:{String(left%60).padStart(2,'0')} นาที กรุณาบันทึกงาน{absolute && ' แล้วเข้าสู่ระบบอีกครั้ง'}</span>
     {!absolute && <Button size="sm" onClick={()=>window.dispatchEvent(new Event('idie-extend'))}>ใช้งานต่อ</Button>}
     {error && <p>{error}</p>}
@@ -94,7 +94,7 @@ export function AccountSecurity() {
   return <form className={panel} onSubmit={submit}>
     <h2 className="text-lg font-semibold">ยืนยันก่อนจัดการบัญชี</h2>
     <p className="mt-2 text-sm text-ink-muted">กรอกรหัสผ่านของคุณก่อนเพิ่ม ลบ หรือตั้งรหัสผ่านใหม่ให้บัญชีอื่น</p>
-    <div className="mt-4 max-w-md space-y-4">
+    <div className="mt-4 grid items-end gap-4 sm:grid-cols-[minmax(0,25rem)_auto] sm:justify-start">
       <Field label="รหัสผ่านของคุณ" htmlFor="verify-pass">
         <TextInput id="verify-pass" type="password" autoComplete="current-password" value={password} onChange={setPassword} required />
       </Field>
@@ -110,10 +110,10 @@ export function ActivityLog() {
     <div className="flex flex-wrap items-center justify-between"><h2 className="text-lg font-semibold">กิจกรรมล่าสุด 100 รายการ</h2>
       <Button variant="outline" size="sm" onClick={reload}>โหลดใหม่</Button></div>
     {error && <p role="alert">{error}</p>}
-    <div className="mt-4 max-h-96 overflow-auto"><table className="w-full text-left text-sm">
+    <div className="border-line rounded-card mt-4 max-h-96 overflow-auto border"><table className="w-full text-left text-sm">
       <thead className="sticky top-0 bg-surface"><tr><th>เวลาไทย</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รหัสรายการ</th></tr></thead>
       <tbody>{data?.map(row=><tr key={row.id} className="border-line border-t">
-        <td className="py-3 pr-3">{new Date(row.occurred_at.replace(' ','T')+'Z').toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})}</td>
+        <td className="px-4 py-3">{new Date(row.occurred_at.replace(' ','T')+'Z').toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})}</td>
         <td className="pr-3">{row.actor}</td><td>{row.action}</td><td>{row.target_id ?? '—'}</td>
       </tr>)}</tbody>
     </table></div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Button, Heading, KeepPhrases, Reveal, Section } from '@/components/ui'
+import { ArrowRight, Button, CoverImage, Heading, KeepPhrases, Reveal, Section } from '@/components/ui'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { useLocale } from '@/hooks/useLocale'
 import { getServices, ui } from '@/data'
@@ -21,58 +21,46 @@ export function HomeServices() {
   if (!services?.length) return null
 
   return (
-    <Section>
-      {/* items-start กัน flex-col ยืดปุ่มให้เต็มความกว้างบนจอแคบ */}
-      <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
+    <Section tone="dark" className="service-index">
+      <div className="grid items-start gap-9 lg:grid-cols-[30%_1fr] lg:gap-14">
+        <div className="lg:sticky lg:top-32">
           <Heading level={2} eyebrow="OUR SERVICES">
             {t(ui.home.servicesTitle).replace('{count}', String(services.length))}
           </Heading>
-          <p className="text-ink-muted mt-4">{t(ui.home.servicesLead)}</p>
+          <p className="text-white/75 mt-4">{t(ui.home.servicesLead)}</p>
+          <Button to="/services" variant="onDark" withArrow className="mt-7">
+            {t(ui.nav.services)}
+          </Button>
         </div>
-        <Button to="/services" variant="outline" withArrow className="shrink-0">
-          {t(ui.nav.services)}
-        </Button>
-      </div>
 
-      <ol className="border-line mt-10 border-t">
-        {services.map((service, index) => (
-          <li key={service.slug} className="border-line border-b">
-            <Reveal delay={index * 60}>
-              <Link
-                to={`/services/${service.slug}`}
-                className="group hover:bg-surface-alt -mx-4 flex flex-col gap-3 px-4 py-7 transition-colors duration-(--duration-ui) md:flex-row md:items-center md:gap-6"
-              >
-                <span className="stat-figure text-primary-600 w-10 shrink-0 text-sm font-bold">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-
-                {/*
-                  คอลัมน์ชื่อบริการกว้าง 320px คงที่ ไม่ใช่ 2/5 ของแถว — ชื่อที่ยาวที่สุด
-                  ("ระบบประกาศและสัญญาณเตือนภัย") กว้าง 286px จึงพอดีในคอลัมน์นี้
-                  ส่วนที่เหลือยกให้คำอธิบาย ซึ่งยาวที่สุด 695px ที่ตัวอักษร 18px
-                  ถ้าใช้ 2/5 คำอธิบายจะเหลือ 554px แล้วสี่ในหกแถวตกไปสองบรรทัด
-                  ทำให้ความสูงแถวไม่เท่ากันทั้งตาราง
-                */}
-                <span className="md:w-80">
-                  <span className="text-h3 block font-semibold">
-                    <KeepPhrases>{t(service.name)}</KeepPhrases>
+        <ol className="divide-y divide-white/20 border-y border-white/20">
+          {services.map((service, index) => (
+            <li key={service.slug}>
+              <Reveal delay={index * 35}>
+                <Link to={`/services/${service.slug}`}
+                  className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-white/5 sm:grid-cols-[auto_26%_1fr_auto] sm:gap-6 sm:py-6">
+                  <span aria-hidden="true" className="stat-figure text-accent-glow text-sm font-semibold">
+                    {String(index + 1).padStart(2, '0')}
                   </span>
-                </span>
-
-                <span className="text-ink-muted flex-1">
-                  <KeepPhrases>{t(service.shortDescription)}</KeepPhrases>
-                </span>
-
-                <ArrowRight
-                  aria-hidden="true"
-                  className="text-primary-600 hidden size-5 shrink-0 transition-transform duration-(--duration-ui) group-hover:translate-x-1 md:block"
-                />
-              </Link>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
+                  <div className="col-span-3 row-start-1 aspect-[2.4] overflow-hidden rounded-md sm:col-span-1 sm:col-start-2 sm:aspect-[1.45]">
+                    <CoverImage image={service.cover} label={t(service.name)}
+                      className="h-full! rounded-none! border-0! transition-transform duration-500 motion-safe:group-hover:scale-105" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold leading-snug text-white sm:text-xl">{t(service.name)}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-white/75">
+                      <KeepPhrases>{t(service.shortDescription)}</KeepPhrases>
+                    </p>
+                  </div>
+                  <span className="grid size-9 place-items-center rounded-full border border-white/30 transition-colors group-hover:bg-white group-hover:text-primary-600">
+                    <ArrowRight aria-hidden="true" className="size-4 -rotate-45 transition-transform motion-safe:group-hover:rotate-0" />
+                  </span>
+                </Link>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
     </Section>
   )
 }

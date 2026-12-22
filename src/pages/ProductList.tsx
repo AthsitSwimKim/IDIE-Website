@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/sections/LoadError'
+import { PageHero } from '@/components/sections/PageHero'
 import { useLayoutEffect } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { Button, Heading, Pagination, Section } from '@/components/ui'
@@ -63,7 +65,7 @@ export default function ProductList() {
   // ส่งแบรนด์ที่เลือกไปด้วย เพื่อให้ชิปหมวดเหลือเฉพาะหมวดที่แบรนด์นั้นมีของจริง
   const { data: categories } = useAsyncData(() => getProductCategories(brand), [brand])
   const { data: brands } = useAsyncData(getProductBrands)
-  const { data: products, loading, error, reload } = useAsyncData(
+  const { data: products, loading, error } = useAsyncData(
     () => getProducts({ category, brandId: brand, query }),
     [category, brand, query],
   )
@@ -131,30 +133,26 @@ export default function ProductList() {
     <>
       <Seo title={ui.products.title} description={ui.products.lead} />
 
-      <Section tone="alt" spacing="sm" className="page-intro">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-12">
-          <Heading level={1} eyebrow="PRODUCTS" className="shrink-0">
-            {t(ui.products.title)}
-          </Heading>
-          <p className="text-ink-muted max-w-2xl">{t(ui.products.lead)}</p>
-        </div>
-      </Section>
+      <PageHero>
+        <Heading level={1}>{t(ui.products.title)}</Heading>
+        <p className="mt-4 max-w-2xl text-white/85">{t(ui.products.lead)}</p>
+      </PageHero>
 
-      <Section tone="dark" spacing="none" className="py-5">
+      <Section tone="alt" spacing="none" className="catalog-brands border-line border-b py-8">
         <fieldset id={FILTERS_ID} className="min-w-0 border-0 p-0">
-          <legend className="mb-3 text-sm font-medium text-white/80">
+          <legend className="mb-4 text-base font-semibold">
             {t(ui.products.distributedBrands)}
           </legend>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
             <button
               type="button"
               aria-pressed={!brand}
               onClick={() => selectBrand()}
               className={cn(
-                'col-span-2 min-h-20 cursor-pointer rounded-card border px-4 py-3 text-left transition-colors lg:col-span-1',
+                'col-span-2 min-h-20 cursor-pointer rounded-card border px-4 py-3 text-center transition-colors lg:col-span-1',
                 !brand
-                  ? 'border-accent-glow bg-white text-navy-900 ring-2 ring-accent-glow'
-                  : 'border-white/30 text-white hover:bg-white/10',
+                  ? 'border-primary-600 bg-primary-600 text-white'
+                  : 'border-line bg-white hover:border-primary-400',
               )}
             >
               <span className="block text-sm font-semibold">{t(ui.products.allBrands)}</span>
@@ -167,10 +165,10 @@ export default function ProductList() {
                 aria-pressed={brand === item.id}
                 onClick={() => selectBrand(item.id)}
                 className={cn(
-                  'flex min-h-20 cursor-pointer items-center justify-center gap-x-3 rounded-card border bg-white px-3 py-3 transition-colors sm:justify-start sm:px-4 lg:px-3 xl:px-4',
+                  'flex min-h-20 cursor-pointer items-center justify-center gap-x-2 rounded-card border bg-white px-3 py-3 transition-colors sm:justify-start sm:px-4 lg:justify-center lg:px-3 xl:justify-start xl:px-4',
                   brand === item.id
-                    ? 'border-accent-glow ring-2 ring-accent-glow'
-                    : 'border-white/30 hover:border-accent-glow',
+                    ? 'border-primary-600 ring-1 ring-primary-600'
+                    : 'border-line hover:border-primary-400',
                 )}
               >
                 <img
@@ -179,10 +177,11 @@ export default function ProductList() {
                   alt=""
                   width={item.logo.width}
                   height={item.logo.height}
+                  data-brand={item.id}
                   decoding="async"
-                  className="h-12 w-24 shrink-0 object-contain lg:w-16 xl:w-24"
+                  className="h-12 w-24 shrink-0 object-contain lg:w-14 xl:w-20"
                 />
-                <span className="hidden min-w-0 text-left sm:block">
+                <span className="hidden min-w-0 text-left sm:block lg:max-xl:hidden">
                   <span className="block text-sm font-semibold text-navy-900">
                     {item.id === 'fhf' ? 'FHF' : item.name}
                   </span>
@@ -195,7 +194,7 @@ export default function ProductList() {
       </Section>
 
       <Section spacing="sm">
-        <div className="grid gap-4 rounded-card border border-line bg-surface-alt p-4 sm:grid-cols-2 sm:p-5">
+        <div id="catalog-search" className="content-toolbar grid gap-4 sm:grid-cols-2">
           <label className="block min-w-0">
             <span className="text-sm font-medium">{t(ui.labels.search)}</span>
             <input
@@ -236,7 +235,9 @@ export default function ProductList() {
             <output className="text-sm font-medium">
               {loading
                 ? t(ui.states.loading)
-                : t(ui.products.resultCount).replace('{count}', String(total))}
+                : total === 1
+                  ? t({ th: 'พบ 1 รายการ', en: '1 product' })
+                  : t(ui.products.resultCount).replace('{count}', String(total))}
             </output>
             {hasFilter && (
               <Button variant="ghost" size="sm" onClick={() => setParams({ category: '' }, { replace: true })}>
@@ -246,10 +247,7 @@ export default function ProductList() {
           </div>
 
           {error ? (
-            <div className="mt-8">
-              <p>{t(ui.states.loadFailedBody)}</p>
-              <Button className="mt-4" onClick={reload}>{t(ui.actions.retry)}</Button>
-            </div>
+            <LoadError title={t({ th: 'ไม่สามารถแสดงรายการสินค้าได้', en: 'Products are unavailable' })} />
           ) : loading && !products ? (
             // สูงเท่าจอระหว่างรอ chunk ข้อมูลสินค้า (โหลดแยกเพราะใหญ่) — ไม่งั้นบล็อก
             // "ขั้นตอนถัดไป" กับ footer ขึ้นมาอยู่ในจอก่อน แล้วถูกตารางสินค้าดันลงเมื่อข้อมูลมา

@@ -1,6 +1,8 @@
+import { LoadError } from '@/components/sections/LoadError'
+import { PageHero } from '@/components/sections/PageHero'
 import { useSearchParams } from 'react-router-dom'
 import { Button, EmptyState, Heading, Pagination, Section } from '@/components/ui'
-import { AlertCircleIcon, LayersIcon, RefreshIcon } from '@/components/ui/icons'
+import { LayersIcon } from '@/components/ui/icons'
 import { ProjectCard } from '@/components/sections/ProjectCard'
 import { Seo } from '@/components/layout/Seo'
 import { useAsyncData } from '@/hooks/useAsyncData'
@@ -41,7 +43,7 @@ export default function ProjectList() {
   const [params, setParams] = useSearchParams()
   const industry = params.get('industry') ?? undefined
 
-  const { data: projects, loading, error, reload } = useAsyncData(getProjects)
+  const { data: projects, loading, error } = useAsyncData(getProjects)
   const { data: industries } = useAsyncData(getIndustries)
 
   const available = (industries ?? []).filter((item) =>
@@ -89,18 +91,18 @@ export default function ProjectList() {
     <>
       <Seo title={ui.projects.title} description={ui.projects.lead} />
 
-      <Section tone="alt" spacing="lg">
-        <Heading level={1} eyebrow="PROJECTS">
+      <PageHero>
+        <Heading level={1}>
           {t(ui.projects.title)}
         </Heading>
-        <p className="text-ink-muted mt-4 max-w-prose">{t(ui.projects.lead)}</p>
-      </Section>
+        <p className="text-white/85 mt-4 max-w-prose">{t(ui.projects.lead)}</p>
+      </PageHero>
 
       <Section>
         {loading && !projects && <p className="text-ink-muted text-sm">{t(ui.states.loading)}</p>}
 
         {available.length > 1 && (
-          <fieldset className="border-0 p-0">
+          <fieldset className="content-toolbar min-w-0">
             <legend className="text-eyebrow text-ink-muted mb-2 uppercase">
               {t(ui.labels.industry)}
             </legend>
@@ -123,7 +125,7 @@ export default function ProjectList() {
 
         {projects && projects.length > 0 && (
           <div id={RESULTS_ID} className={cn(available.length > 1 && 'mt-8')}>
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((project) => (
                 <li key={project.slug}>
                   <ProjectCard project={project} />
@@ -163,16 +165,7 @@ export default function ProjectList() {
           การบอกว่า "กำลังรวบรวมผลงาน" ตอน API ล่มคือการบอกข้อมูลที่ผิดกับผู้เข้าชม
         */}
         {error && (
-          <EmptyState
-            icon={<AlertCircleIcon aria-hidden="true" className="size-12" strokeWidth={1.5} />}
-            title={t(ui.states.loadFailedTitle)}
-            body={t(ui.states.loadFailedBody)}
-          >
-            <Button onClick={reload}>
-              <RefreshIcon aria-hidden="true" className="size-4 shrink-0" />
-              {t(ui.actions.retry)}
-            </Button>
-          </EmptyState>
+          <LoadError title={t({ th: 'ไม่สามารถแสดงรายการผลงานได้', en: 'Projects are unavailable' })} />
         )}
 
         {/*

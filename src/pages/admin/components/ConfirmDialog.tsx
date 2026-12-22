@@ -87,7 +87,7 @@ export function ConfirmDialog({
       }
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="p-6 sm:p-8">
+      <div className={cn("border-t-4 p-6 sm:p-8", danger ? "border-danger" : "border-primary-600")}>
         <h2 id="confirm-dialog-title" className="text-h3 font-semibold">
           {title}
         </h2>

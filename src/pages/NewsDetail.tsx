@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/sections/PageHero'
 import { useParams } from 'react-router-dom'
 import { Badge, Button, Heading, Section } from '@/components/ui'
 import { NewsCard } from '@/components/sections/NewsCard'
@@ -44,22 +45,22 @@ export default function NewsDetail() {
         ไม่กระทบ layout ภาพจึงขยับขึ้นแต่ทิ้งรูโหว่ขนาดเท่าเดิมไว้ข้างล่าง
         กลายเป็นช่องว่าง 96px ทั้งเหนือและใต้ภาพ
       */}
-      <Section tone="alt" spacing="lg" spacingBottom="sm">
+      <PageHero parent="news">
         <div className="max-w-3xl">
           <div className="flex flex-wrap items-center gap-3">
             <Badge tone="brand">{t(ui.newsCategory[article.category])}</Badge>
-            <time dateTime={article.publishedAt} className="text-ink-muted text-sm">
+            <time dateTime={article.publishedAt} className="text-white/85 text-sm">
               {formatDate(article.publishedAt, locale)}
             </time>
           </div>
           <Heading level={1} className="mt-4">
             {t(article.title)}
           </Heading>
-          <p className="text-ink-muted mt-4 text-lg">{t(article.excerpt)}</p>
+          <p className="text-white/85 mt-4 text-lg">{t(article.excerpt)}</p>
         </div>
-      </Section>
+      </PageHero>
 
-      <Section spacing="none">
+      <Section spacing="none" spacingTop="sm">
         {/*
           จัดกึ่งกลางเฉพาะภาพปก ตามที่เจ้าของงานกำหนด — ข้อความรอบ ๆ ยังชิดซ้ายเหมือนเดิม
 
@@ -67,7 +68,7 @@ export default function NewsDetail() {
           ที่จอ 1440 (ภาพเริ่มที่ 328 ส่วนข้อความเริ่มที่ 120) ถ้าวันหลังมีคนเห็นแล้ว
           คิดว่าเป็นบั๊ก — ไม่ใช่ ตรงนี้ตั้งใจไว้แบบนี้
         */}
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-[46rem]">
           <img
             src={article.cover.src}
             srcSet={article.cover.srcSet}
@@ -83,10 +84,10 @@ export default function NewsDetail() {
       </Section>
 
       <Section spacing="md" spacingTop="sm">
-        <div className="max-w-3xl">
-          <Markdown source={t(article.body)} />
+        <div className="mx-auto max-w-[46rem]">
+          <div className="story-body"><Markdown source={t(article.body)} /></div>
 
-          <div className="mt-10">
+          <div className="mt-10 border-t border-line pt-7">
             <Button to="/news" variant="outline" size="sm">
               {t(ui.news.backToList)}
             </Button>

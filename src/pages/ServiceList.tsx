@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/sections/PageHero'
 import { Button, CoverImage, Heading, KeepPhrases, Section } from '@/components/ui'
 import { ArrowRight } from '@/components/ui/icons'
 import { Seo } from '@/components/layout/Seo'
@@ -74,14 +75,28 @@ export default function ServiceList() {
         }}
       />
 
-      <Section tone="alt" spacing="sm" className="page-intro">
-        <Heading level={1} eyebrow="OUR SERVICES">
+      <PageHero scene="engineer">
+        <Heading level={1}>
           {t(ui.pages.servicesTitle)}
         </Heading>
-        <p className="text-ink-muted mt-4 max-w-prose">
+        <p className="text-white/85 mt-4 max-w-prose">
           <KeepPhrases>{t(ui.pages.servicesLead)}</KeepPhrases>
         </p>
-      </Section>
+      </PageHero>
+
+      {services && (
+        <Section spacing="none" className="service-navigation">
+          <nav aria-label={t(ui.nav.services)} className="grid gap-x-8 py-5 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((item, index) => (
+              <a key={item.slug} href={`#${item.slug}`} className="group flex min-h-16 items-center gap-3 border-b border-white/20 py-3 text-white hover:text-accent-glow text-sm font-medium">
+                <span className="stat-figure text-accent-glow text-sm">{String(index + 1).padStart(2, '0')}</span>
+                {t(item.name)}
+                <ArrowRight aria-hidden="true" className="text-accent-glow ml-auto size-4 shrink-0 rotate-90 transition-transform motion-safe:group-hover:translate-y-1" />
+              </a>
+            ))}
+          </nav>
+        </Section>
+      )}
 
       {services?.map((service, index) => {
         const depth = serviceDepth[service.slug]
@@ -106,7 +121,10 @@ export default function ServiceList() {
                 (index % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : '')
               }
             >
-              <CoverImage image={service.cover} label={t(service.name)} />
+              <div className="service-figure">
+                <CoverImage image={service.cover} label={t(service.name)} />
+                <span aria-hidden="true" className="stat-figure">{String(index + 1).padStart(2, '0')}</span>
+              </div>
 
               <div>
                 <Heading level={2}>
@@ -124,10 +142,10 @@ export default function ServiceList() {
                     return (
                       <li
                         key={card.title.en}
-                        className="service-scope-card corner-bracket border-line bg-surface relative min-h-32 border p-5"
+                        className="service-scope-card border-line border-t py-4 pr-3"
                       >
                         <div className="flex items-start gap-3.5">
-                          <span className="border-primary-200 text-primary-600 mt-0.5 flex size-9 shrink-0 items-center justify-center border bg-primary-50">
+                          <span className="text-primary-600 mt-1 flex size-5 shrink-0 items-center justify-center">
                             <svg
                               viewBox="0 0 24 24"
                               fill="none"
@@ -136,8 +154,7 @@ export default function ServiceList() {
                               aria-hidden="true"
                               className="size-4"
                             >
-                              <path d="m12 3 9 9-9 9-9-9 9-9Z" />
-                              <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                              <path d="m4 12 5 5L20 6" />
                             </svg>
                           </span>
                           <div className="min-w-0">

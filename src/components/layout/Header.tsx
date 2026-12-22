@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { ChevronDown, Container, MenuIcon } from '@/components/ui'
+import { ArrowRight, ChevronDown, Container, MenuIcon } from '@/components/ui'
 import { Logo } from '@/components/layout/Logo'
 import { LocaleSwitch } from '@/components/layout/LocaleSwitch'
 import { MobileMenu } from '@/components/layout/MobileMenu'
@@ -9,24 +9,21 @@ import { useLocale } from '@/hooks/useLocale'
 import { ui } from '@/data'
 import { cn } from '@/utils/cn'
 
-/**
- * Header หลักของเว็บ
- *
- * **พื้นขาวทึบเสมอ ไม่โปร่งใสทับ hero** — ยึดตาม mockup ที่ลูกค้าอนุมัติ
- * (`assets/idie-mockup-reference.png`) ซึ่งเป็นแถบขาววางเหนือ hero ไม่ใช่ overlay
- *
- * มีเหตุผลเชิงเทคนิคสนับสนุนด้วย: header เป็น sticky ซึ่งยังกินที่ใน flow ปกติ
- * โหมดโปร่งใสจึงไม่ได้เห็น hero ทะลุขึ้นมา แต่เห็นพื้นขาวของ body แทน
- * แล้วตัวอักษรสีขาวที่คู่กับโหมดนั้นจะหายไปทั้งแถบ
- * ถ้าอนาคตต้องการ overlay จริง ต้องเปลี่ยนเป็น fixed แล้วชดเชย padding ให้ <main>
- *
- * ที่เหลือไว้จาก spec คือการยกเงาเมื่อ scroll — ใช้ IntersectionObserver บน sentinel
- * ไม่ใช่ scroll listener เพราะ scroll listener ยิงทุกเฟรมและทำให้ scroll หนืด
- */
+import './Header.css'
+
+const dropdownIcons: Record<string, string> = {
+  '/products': 'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+  '/brands': 'M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+  '/reference': 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2',
+  '/projects': 'M3 21V8h7v13M10 21V3h10v18M2 21h20M14 7h2M14 11h2M14 15h2M6 12h1M6 16h1',
+}
+
 export function Header() {
   const { t } = useLocale()
   const [atTop, setAtTop] = useState(true)
+  const [dropdown, setDropdown] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
   const sentinelRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -46,7 +43,7 @@ export function Header() {
 
       <header
         className={cn(
-          'border-line bg-surface/95 sticky top-0 z-40 border-b backdrop-blur',
+          'site-header sticky top-0 z-40 border-b',
           'transition-shadow duration-(--duration-ui)',
           atTop ? 'shadow-none' : 'shadow-card',
         )}
@@ -64,13 +61,13 @@ export function Header() {
               เปลี่ยนค่านี้เมื่อไหร่ ต้องแก้อีกสองที่ให้ตรงกัน: scroll-padding-top
               ใน theme.css และความสูงที่ RouteFallback หักออกจากความสูงจอ
             */}
-            <div className="flex min-h-[72px] items-center justify-between gap-6 lg:min-h-[89px]">
+            <div className="flex min-h-[72px] items-center justify-between gap-3 lg:min-h-[89px]">
             {/*
               size="lg" ตั้งแต่แถบสูงขึ้นเป็น 110px — ตราขนาดเดิม (44px) เหลือช่องว่าง
               บน-ล่างข้างละ 33px จนดูเหมือนวางลอยกลางแถบเปล่า ขนาด 56px เหลือข้างละ
               26px ซึ่งได้สัดส่วนกับความสูงใหม่
             */}
-            <Logo to="/" size="lg" className="header-brand" />
+            <Logo to="/" tone="light" size="lg" className="header-brand" />
 
             {/*
               เมนูเดสก์ท็อปเริ่มที่ xl (1280) ไม่ใช่ lg (1024)
@@ -85,16 +82,26 @@ export function Header() {
               หรือย่อข้อความ ไม่ใช่บีบ padding ต่อ)
             */}
             <nav aria-label={t(ui.labels.menu)} className="hidden xl:block">
-              <ul className="flex items-center gap-1">
-                {navItems.map((item) => (
-                  <DesktopNavItem key={item.to} item={item} />
+              <ul className="flex items-center gap-1.5">
+                {navItems.filter((item) => item.to !== '/contact').map((item) => (
+                  <DesktopNavItem key={item.to} item={item} open={dropdown === item.to} setDropdown={setDropdown} />
                 ))}
               </ul>
             </nav>
 
-            <div className="flex items-center gap-1">
+            <div className="header-tools flex shrink-0 items-center gap-3">
               <div className="hidden xl:block">
                 <LocaleSwitch />
+              </div>
+              <div className="hidden xl:block">
+                <NavLink to="/contact" className="header-contact inline-flex min-h-11 items-center gap-3 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors">
+                  {t(ui.nav.contact)}
+                  <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M7 3h10a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H9l-6 3v-5a5 5 0 0 1-1-3V8a5 5 0 0 1 5-5Z" />
+                    <path d="M7 9h10M7 13h6" />
+                  </svg>
+                </NavLink>
               </div>
 
               <button
@@ -115,7 +122,7 @@ export function Header() {
 
       <MobileMenu
         open={menuOpen}
-        onClose={() => setMenuOpen(false)}
+        onClose={closeMenu}
         triggerRef={menuButtonRef}
       />
     </>
@@ -129,19 +136,25 @@ export function Header() {
  * ไม่ใช้ปุ่มกดเปิด เพราะหัวข้อหลักเองก็เป็นลิงก์ที่ต้องกดไปได้
  * (Reference ต้องพาไป /reference ได้ ไม่ใช่เป็นแค่ตัวเปิดเมนูย่อย)
  */
-function DesktopNavItem({ item }: { item: NavItem }) {
+function DesktopNavItem({ item, open, setDropdown }: {
+  item: NavItem
+  open: boolean
+  setDropdown: React.Dispatch<React.SetStateAction<string | null>>
+}) {
   const { t } = useLocale()
-  const [open, setOpen] = useState(false)
   const closeTimer = useRef<number | undefined>(undefined)
 
   function show() {
     window.clearTimeout(closeTimer.current)
-    setOpen(true)
+    setDropdown(item.to)
   }
 
   /** หน่วงสั้น ๆ ก่อนปิด เพื่อให้เมาส์เคลื่อนจากหัวข้อลงไปยังเมนูย่อยได้ทัน */
   function hide() {
-    closeTimer.current = window.setTimeout(() => setOpen(false), 120)
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => {
+      setDropdown(current => current === item.to ? null : current)
+    }, 120)
   }
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), [])
@@ -158,10 +171,10 @@ function DesktopNavItem({ item }: { item: NavItem }) {
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
       'inline-flex min-h-11 items-center gap-1 px-2 text-sm font-medium whitespace-nowrap',
-      'border-b-2 transition-colors duration-(--duration-ui)',
+      'header-link rounded-lg transition-colors duration-(--duration-ui)',
       isActive
-        ? 'border-primary-600 text-primary-600'
-        : 'border-transparent text-ink-muted hover:text-ink',
+        ? 'bg-blue-50 text-primary-600'
+        : 'text-slate-700 hover:bg-blue-50 hover:text-primary-600',
     )
 
   if (!item.children) {
@@ -188,7 +201,7 @@ function DesktopNavItem({ item }: { item: NavItem }) {
         onFocus={show}
         onBlur={hide}
       >
-        <NavLink to={item.to} end={item.end} className={linkClass}>
+        <NavLink to={item.to} end={item.end} className={linkClass} aria-expanded={open}>
           {t(item.label)}
           <ChevronDown
             className={cn('size-3.5 transition-transform', open && 'rotate-180')}
@@ -197,8 +210,9 @@ function DesktopNavItem({ item }: { item: NavItem }) {
         </NavLink>
 
         <ul
+          inert={!open}
           className={cn(
-            'border-line bg-surface shadow-lift absolute top-full left-0 min-w-52 rounded border py-2',
+            'header-dropdown absolute top-full left-1/2 -translate-x-1/2',
             'transition-[opacity,transform] duration-(--duration-ui) ease-(--ease-out-expo)',
             open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-1 opacity-0',
           )}
@@ -208,16 +222,16 @@ function DesktopNavItem({ item }: { item: NavItem }) {
               <NavLink
                 to={child.to}
                 end={child.end}
-                className={({ isActive }) =>
-                  cn(
-                    'flex min-h-11 items-center px-4 text-sm',
-                    isActive
-                      ? 'text-primary-700 bg-primary-50 font-medium'
-                      : 'text-ink-muted hover:bg-surface-alt hover:text-ink',
-                  )
-                }
+                className="header-option text-sm aria-[current=page]:font-medium"
+                onClick={() => setDropdown(null)}
               >
+                <span aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={dropdownIcons[child.to]} />
+                  </svg>
+                </span>
                 {t(child.desktopLabel ?? child.label)}
+                <ArrowRight aria-hidden="true" className="ml-auto size-4" />
               </NavLink>
             </li>
           ))}

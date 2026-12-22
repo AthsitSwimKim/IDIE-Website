@@ -9,107 +9,569 @@
 
 @import 'tailwindcss';
 
-/* Refinements retain the existing palette, typefaces and section order. */
+
 @layer components {
-  .home-hero {
-    padding-block: clamp(2.75rem, 5vw, 4.5rem);
+  @media (min-width: 48rem) {
+    .home-hero {
+      background-image: url('/images/home/intron-x-cover.webp');
+      background-position: right center;
+      background-size: 220% auto;
+    }
+
+    /* Anchor the logo at (600, 860) in the 1200 × 1409 artwork. */
+    .hero-intron {
+      left: 82%;
+      top: 38%;
+      width: min(86%, 86rem);
+      height: auto;
+      transform: translate(-50%, -61%);
+      mask-image: linear-gradient(to right, transparent, black 20%),
+        linear-gradient(transparent 28%, black 35% 73%, transparent 82%);
+      mask-composite: intersect;
+    }
   }
 
-  .home-hero-layout {
-    display: grid;
-    align-items: center;
-    gap: 2.75rem;
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, #00112ff5, #001b48bb 36%, transparent 75%),
+      linear-gradient(0deg, #000e29cc, transparent 34%);
   }
 
-  .home-hero-title {
-    max-width: 100%;
+  .hero-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(35rem, 44vw, 44rem);
+  }
+
+  .hero-copy {
+    margin-block: auto;
+    padding-block: clamp(4rem, 6vw, 7rem);
+  }
+
+  .hero-copy h1 {
     font-size: clamp(2rem, 3.5vw, 3rem);
     line-height: 1.3;
     letter-spacing: -0.025em;
   }
 
-  .home-hero-lead {
+  .hero-lead {
+    margin-top: 1.25rem;
+    max-width: min(36rem, 52vw);
     font-size: 1.125rem;
     line-height: 1.8;
+    color: rgb(255 255 255 / 90%);
+    text-wrap: pretty;
   }
 
-  .home-hero-visual {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+  @media (max-width: 47.99rem) {
+    .home-hero::before {
+      background: linear-gradient(100deg, #00112ff5, #001b4899 80%),
+        linear-gradient(0deg, #00112fcb, transparent 40%);
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(1.75rem, 8vw, 2rem);
+    }
+
+    .hero-lead {
+      max-width: 27rem;
+    }
+
+    .hero-copy a {
+      padding-inline: 1rem !important;
+      min-height: 3rem !important;
+    }
+  }
+
+  .contact-form-panel, .job-listing {
+    align-self: start;
+    min-width: 0;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: linear-gradient(130deg, #f2f7ff, white 55%);
+    box-shadow: 0 12px 36px #001b480a;
+  }
+
+  .contact-form-panel { border-top: 3px solid var(--color-primary-600); }
+  .job-listing { border-left: 4px solid var(--color-primary-600); }
+  .job-listing h3 { color: var(--color-primary-600); }
+  .contact-form-panel :is(input, textarea, select):focus-visible,
+  .content-toolbar :is(input, select):focus-visible {
+    outline: 3px solid var(--color-primary-100);
+    outline-offset: 1px;
+  }
+
+  .content-toolbar {
+    background: #f3f7fe;
+    border-radius: var(--radius-card);
+    padding: clamp(1rem, 2vw, 1.5rem);
+    border: 1px solid var(--color-line);
+  }
+
+  .spec-list { border-top-color: var(--color-primary-600); }
+  .spec-list dd { min-width: 0; overflow-wrap: anywhere; }
+  .spec-list dt { font-weight: 500; }
+
+  .service-figure { position: relative; }
+  .service-figure > span:last-child {
+    position: absolute;
+    left: 1rem;
+    top: -1rem;
+    background: var(--color-primary-600);
+    color: white;
+    padding: .5rem 1.25rem;
+    border-radius: .25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .detail-columns > div {
+    border-top: 2px solid var(--color-primary-600);
+    padding-top: 1.5rem;
     min-width: 0;
   }
 
-  /*
-   * กำหนดขนาดจากความกว้าง + aspect-ratio ไม่ใช่ width/height: auto + max-height
-   *
-   * แบบเดิมตอนรูปยังไม่โหลดกล่องมีขนาด 0 (เบราว์เซอร์ยังไม่รู้ขนาดจริง) พอรูปมาถึงกล่อง
-   * ขยายเป็น 355×416 ทุก section ด้านล่างเลื่อนลงทั้งหน้า — Lighthouse CLS 0.124
-   * ตัวเลข 1200/1409 ต้องตรงกับ width/height ของ <img> ใน HomeHero.tsx
-   * max-width = ความกว้างที่ทำให้สูงพอดี 26rem (เท่าขนาดที่แสดงอยู่เดิม)
-   */
-  .home-hero-image {
-    display: block;
-    width: 100%;
-    max-width: calc(26rem * 1200 / 1409);
-    height: auto;
-    aspect-ratio: 1200 / 1409;
-    object-fit: contain;
-    box-shadow: 0 20px 48px rgb(0 10 35 / 0.3);
-  }
-
-  .contact-form-panel {
-    align-self: start;
-    padding: clamp(1.25rem, 3vw, 2rem);
+  .partner-mark {
+    position: relative;
+    background: linear-gradient(140deg, #f3f8ff, white 35%, white 65%, #f3f8ff);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
-    background: var(--color-surface-alt);
+    box-shadow: 0 14px 38px #001b480a;
   }
 
-  .service-scope-card {
-    --bracket-arm: 0.9rem;
-    transition:
-      border-color var(--duration-ui) var(--ease-out-expo),
-      transform var(--duration-ui) var(--ease-out-expo),
-      box-shadow var(--duration-ui) var(--ease-out-expo);
+  .partner-mark::before, .partner-mark::after {
+    content: '';
+    position: absolute;
+    width: 2rem;
+    height: 2rem;
+    border: solid var(--color-primary-600);
+  }
+  .partner-mark::before {
+    inset: -1px auto auto -1px;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: inherit;
+  }
+  .partner-mark::after {
+    inset: auto -1px -1px auto;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: inherit;
   }
 
-  @media (hover: hover) {
-    .service-scope-card:hover {
-      border-color: var(--color-primary-200);
-      box-shadow: var(--shadow-card);
-      transform: translateY(-2px);
-    }
+  .story-card {
+    border-bottom: 1px solid var(--color-line);
+    transition: border-color 200ms;
   }
 
-  @media (min-width: 64rem) {
-    .home-hero-layout {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-      gap: 4rem;
-    }
-  }
+  .story-card:is(:hover,:focus-visible) { border-color: var(--color-primary-600); }
+  .feature-story { background: linear-gradient(125deg,#00112f 42%,#083c86); }
+  .story-body { line-height: 1.85; overflow-wrap: anywhere; }
+  .story-body :is(h2,h3) { margin-block: 1.75em .7em; }
 
-  @media (max-width: 39.99rem) {
-    .home-hero-image {
-      /* สูงไม่เกิน 20rem บนจอแคบ — คิดเป็นความกว้างด้วยสัดส่วนเดียวกัน */
-      max-width: calc(20rem * 1200 / 1409);
-    }
-
-    .home-hero-title {
-      max-width: none;
-      font-size: clamp(1.75rem, 8vw, 2rem);
-    }
-  }
 }
 
 @layer utilities {
-  .home-page > section:not(.home-hero) {
-    padding-block: clamp(2.75rem, 5vw, 4rem);
+  .service-navigation {
+    background: linear-gradient(115deg, #062961, #001535);
+  }
+  .service-scope-card { border-top-color: var(--color-primary-200); }
+  .catalog-brands {
+    background: linear-gradient(180deg, #edf4ff, #f8faff);
+  }
+  .catalog-brands button[aria-pressed="true"] {
+    box-shadow: 0 5px 18px #002fa71a, inset 0 -3px var(--color-primary-600);
+  }
+  .product-spec .cursor-zoom-in { box-shadow: 0 10px 36px #001b480a; }
+  .product-spec .cursor-zoom-in > img { max-height: 65vh; }
+  .client-mark:hover { box-shadow: 0 8px 26px #002fa712; }
+  .service-index {
+    background:
+      radial-gradient(ellipse at top left, #103c83, transparent 56%),
+      linear-gradient(120deg, #001b48, #00102b);
   }
 
-  .page-intro {
-    padding-block: clamp(2rem, 4vw, 3rem);
+  /* Content sections */
+
+
+  #main > section:not(.page-hero) .section-title > .text-eyebrow > span:first-child,
+  .home-page > section:not(.service-index, #brands) .section-title > .text-eyebrow > span:first-child {
+    height: .18rem;
+    width: 2.5rem;
+    mask-image: linear-gradient(90deg, black 70%, transparent 70% 79%, black 79% 89%, transparent 89% 94%, black 94%);
+  }
+
+  /* About */
+  #main > .page-hero + .about-profile {
+    background: radial-gradient(ellipse at 95% 35%, #e4f1ff, transparent 55%), white;
+  }
+
+  .about-identity {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 1px solid var(--color-line);
+    background: white;
+    box-shadow: 0 22px 48px -22px #002b663b;
+  }
+  .about-identity-photo {
+    position: relative;
+    isolation: isolate;
+    color: white;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    background: linear-gradient(0deg,#001334fa,#001c4daa 52%,#001b481a),
+      url('/images/home/refinery.jpg') 75% 50% / cover;
+  }
+  .about-identity-photo dl { margin-top: clamp(2.25rem, 4vw, 4rem); }
+  .about-identity-photo dt { color: #d6eaff; font-size: .875rem; }
+  .about-identity-photo dd {
+    font-size: clamp(2rem, 3.2vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .about-service {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    align-items: baseline;
+    gap: clamp(.875rem, 2vw, 2rem);
+    padding: 1.5rem .5rem;
+    transition: background-color .2s;
+  }
+  .about-service:is(:hover,:focus-visible) { background: #ffffff0d; }
+  .about-service svg { align-self: center; color: #9edaff; }
+  .about-industry { border-top: 1px solid #cbdaf1; }
+  .about-industry summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  .about-industry summary::-webkit-details-marker { display: none; }
+  .about-industry[open] summary, .about-industry summary:hover { color: var(--color-primary-600); }
+  .about-industry summary::after {
+    content: '';
+    flex: none;
+    width: .55rem;
+    height: .55rem;
+    border: solid var(--color-primary-600);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-right: .5rem;
+  }
+  .about-industry[open] summary::after { transform: rotate(225deg); }
+
+  .profile-spread dialog img {
+    background: white;
+    padding: clamp(.5rem, 2vw, 2rem);
+  }
+
+  #main > .page-hero + section:not(.service-navigation, .catalog-brands) {
+    background-image: linear-gradient(180deg, #edf5ff80, transparent 13rem);
+  }
+  #main > .page-hero ~ section:not([data-tone="dark"]) :is(.section-title h2, h3) {
+    overflow-wrap: anywhere;
+  }
+  #main > .page-hero ~ section .content-toolbar {
+    background: linear-gradient(125deg,#f4f8ff,#edf4ff);
+    box-shadow: inset 3px 0 #2257c9;
+  }
+  #main > .page-hero ~ section .spec-list dt {
+    color: var(--color-primary-700);
+  }
+
+  .profile-spread {
+    background: radial-gradient(ellipse at 100% 50%, #e4f1ff, transparent 52%);
+  }
+  .profile-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 2rem;
+    border-block: 1px solid #cbdaf1;
+    padding-block: 1.25rem;
+  }
+  .profile-facts > div { flex: 1 0 auto; }
+  .profile-facts dd { font-size: clamp(1.35rem, 2.2vw, 2rem); }
+  .diagram-viewer {
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+    overflow: hidden;
+    border-radius: .875rem;
+    border: 1px solid #cbdcf3;
+    background: linear-gradient(110deg,#001b48,#074397);
+    color: white;
+    box-shadow: 0 24px 48px -20px #002b6640;
+  }
+  .diagram-viewer strong { letter-spacing: .08em; }
+  .diagram-viewer:hover span span { color: #a1f0ff; }
+
+  .engineering-flow { background: #f1f6fc; }
+  .flow-steps {
+    margin-top: 3rem;
+    display: grid;
+    gap: 2rem;
+  }
+  .flow-steps li { position: relative; padding-left: 1.75rem; }
+  .flow-steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1rem;
+    width: 1px;
+    height: calc(100% + 2rem);
+    background: #acc5ee;
+  }
+  .flow-steps li::after {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: .8rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #002fa7;
+    box-shadow: 0 0 0 5px #d5e6ff;
+  }
+  .flow-title .stat-figure {
+    display: block;
+    font-size: 2.35rem;
+    line-height: 1;
+    letter-spacing: -.05em;
+    color: var(--color-primary-600);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  .equipment-showcase .catalog-item { border-radius: .875rem; }
+  .equipment-showcase .catalog-item > span:first-child {
+    background: linear-gradient(145deg, #fbfcfe, #eff4fc);
+  }
+  .equipment-showcase .catalog-item img { mix-blend-mode: multiply; }
+  .client-wall {
+    background: radial-gradient(ellipse at 70% 65%, #d7f2ff, transparent 55%),
+      linear-gradient(160deg, #f9fcff, #e9f1ff);
+  }
+  .client-reel {
+    --mark-gap: clamp(.75rem, 1.2vw, 1.125rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mark-gap);
+    padding-block: .5rem 1.5rem;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+  }
+  .client-lane, .client-lane ul {
+    display: flex;
+    width: max-content;
+  }
+  .client-lane {
+    animation: clients-right linear infinite;
+  }
+  .client-lane:nth-child(2) { animation-delay: -4s; }
+  @keyframes clients-right {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+  .client-lane ul {
+    gap: var(--mark-gap);
+    padding-right: var(--mark-gap);
+  }
+  .client-lane li {
+    display: grid;
+    place-items: center;
+    width: clamp(9rem, 14vw, 12rem);
+    aspect-ratio: 1.65;
+    border: 1px solid #d6e5fa;
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 6px 14px #123b7b0c;
+  }
+  .client-lane img {
+    width: 76%;
+    height: 72%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  @media (hover: hover) {
+    .client-lane li:hover { border-color: #59bafa; box-shadow: 0 6px 18px #1974db22; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .client-reel { mask-image: none; }
+    .client-lane { animation: none; width: 100%; }
+    .client-lane ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 45%), 1fr)); width: 100%; padding: 0; }
+    .client-lane ul[aria-hidden="true"] { display: none; }
+    .client-lane li { width: 100%; }
+  }
+
+  .sector-index {
+    background: linear-gradient(115deg, #031a42 15%, #002954 62%, #004369);
+  }
+  .sector-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
+    gap: 1px;
+    background: #ffffff29;
+    border: 1px solid #ffffff29;
+    border-radius: .875rem;
+    overflow: hidden;
+    margin-top: 2.5rem;
+  }
+  .sector-list li { background: #082752; }
+  .sector-entry {
+    padding: clamp(1.2rem, 2.2vw, 2rem);
+    height: 100%;
+    background: linear-gradient(130deg,#12376a55,transparent);
+  }
+  .sector-list li:nth-child(3n+2) { background: #092d59; }
+  .sector-list li:nth-child(3n) { background: #083459; }
+  .why-grid { margin-top: 2rem; }
+  .why-item p { font-size: .9375rem; line-height: 1.75; }
+  .results-band {
+    background: linear-gradient(100deg,#00102ff5,#00368aba), url('/images/home/refinery.jpg') center 48% / cover;
+  }
+  .results-band > div { display: grid; gap: 2rem; align-items: center; }
+  .results-band dd { font-size: clamp(2.5rem,6vw,5.5rem); line-height: 1.1; letter-spacing: -.045em; }
+  .career-feature > div { display: grid; gap: 2.5rem; align-items: center; }
+  .career-feature > div::before {
+    content: '';
+    display: block;
+    aspect-ratio: 1.7;
+    background: url('/images/home/engineer.jpg') 80% 35% / cover;
+    border-radius: .875rem;
+  }
+  .contact-band, #main > section.blueprint-grid {
+    background: linear-gradient(105deg,#001331fa 12%,#002a6ae6 55%,#02376755),
+      url('/images/home/refinery.jpg') center 50% / cover;
+  }
+  .site-footer {
+    background: #00112f;
+    border-top: 1px solid #ffffff26;
+  }
+  .site-footer h2 { border-top: 1px solid #ffffff33; padding-top: 1rem; }
+  .site-footer a:hover { color: #a2eaff; }
+
+  @media (min-width: 48rem) {
+    .flow-steps, .sector-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .flow-steps li { padding: 2rem 0 0; }
+    .flow-steps li:not(:last-child)::before { width: calc(100% + 2rem); height: 1px; top: 0; }
+    .flow-steps li::after { top: -4px; left: 0; }
+    .career-feature > div { grid-template-columns: 43% minmax(0,1fr); }
+    .career-feature > div::before { aspect-ratio: auto; align-self: stretch; min-height: 18rem; }
+  }
+  @media (min-width: 64rem) {
+    .why-panel > div, .results-band > div { display: grid; grid-template-columns: 32% 1fr; gap: 6%; }
+    .why-grid { margin-top: 0; }
+    .results-band dl { border-left: 1px solid #ffffff4d; }
+    .why-panel > div > div:first-child { position: sticky; top: 8rem; align-self: start; }
+  }
+  @media (max-width: 47.99rem) {
+    .sector-list { grid-template-columns: 1fr; }
+    .sector-entry { display: grid; grid-template-columns: 2rem 1fr; }
+    .sector-entry > div { margin: 0; }
+    .sector-entry > div span { display: none; }
+    .sector-entry p { grid-column: 2; }
+    .contact-band, #main > section.blueprint-grid {
+      background: linear-gradient(115deg,#001331f5,#002a6adb),url('/images/home/refinery.jpg') center / cover;
+    }
+  }
+
+  .system-diagram {
+    background-color: #f8fbff;
+    background-image:
+      linear-gradient(#002fa70a 1px, transparent 1px),
+      linear-gradient(90deg, #002fa70a 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .catalog-item {
+    transition: box-shadow 200ms, border-color 200ms;
+  }
+
+  .catalog-item:is(:hover, :focus-visible) {
+    box-shadow: 0 12px 32px #001b4814, inset 0 -3px var(--color-primary-600);
+  }
+
+  .home-page > section:not(.home-hero, #brands) {
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .page-wave {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    right: 0;
+    bottom: 0;
+    height: min(70%, 18rem);
+    width: 53%;
+    color: #9eeaff;
+    mask-image: linear-gradient(90deg, transparent, black 75%);
+  }
+
+  .page-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image: linear-gradient(#b5deff15 1px, transparent 1px),
+      linear-gradient(90deg, #b5deff15 1px, transparent 1px);
+    background-size: 3.5rem 3.5rem;
+    mask-image: linear-gradient(105deg, transparent 25%, black);
+  }
+
+  .page-back svg { color: #a7dafa; }
+  .page-hero {
+    overflow: hidden;
+    border-bottom: 3px solid var(--color-primary-600);
+    padding-block: clamp(1.25rem, 2.8vw, 3rem) clamp(2.5rem, 4.5vw, 5rem);
+    background: linear-gradient(120deg, var(--color-navy-950), var(--color-navy-700));
+    overflow-wrap: anywhere;
+  }
+
+  .page-hero-image, .page-hero::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    object-fit: cover;
+    object-position: 74% 35%;
+  }
+
+  .page-hero-image[data-scene="engineer"] {
+    object-position: 76% 27%;
+  }
+
+  .page-hero::before {
+    content: '';
+    z-index: -1;
+    background: linear-gradient(100deg, #00112ff7, #001b48e6 42%, #001b484d 88%), linear-gradient(0deg, #00163899, transparent 60%);
+  }
+
+  .page-hero-copy {
+    max-width: min(44rem, 60%);
+  }
+
+  .page-hero p {
+    min-width: 0;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 52rem) {
+    .page-wave { opacity: .45; width: 80%; height: 42%; }
+    .page-hero-copy { max-width: 100%; }
+    .page-hero::before {
+      background: linear-gradient(105deg, #00112ff5, #001b48b8);
+    }
   }
 }
 
@@ -129,7 +591,7 @@
   --color-primary-300: #8aa9f5;
   --color-primary-400: #4e76e0;
   --color-primary-500: #1e4fcc;
-  --color-primary-600: #0435b9; /* IDIE Blue — CTA, link, active, eyebrow */
+  --color-primary-600: #002fa7; /* IDIE Blue — CTA, link, active, eyebrow */
   --color-primary-700: #032b95;
   --color-primary-800: #052274;
   --color-primary-900: #061c5a;
@@ -144,7 +606,7 @@
   --color-ink: #010e36;
   --color-ink-muted: #4a5568;
   --color-surface: #ffffff;
-  --color-surface-alt: #f5f7fb;
+  --color-surface-alt: #f7f7f8;
   --color-line: #e2e8f2;
   --color-steel: #6b7280;
 
@@ -172,7 +634,7 @@
    * ทั้งสองตัวเป็น SIL Open Font License ใช้ในงานเชิงพาณิชย์และ self-host ได้
    */
   --font-sans:
-    'Inter', 'Kanit', 'Inter Fallback', 'Kanit Fallback', ui-sans-serif, system-ui, sans-serif;
+    'Helvetica Neue', 'Inter', 'Kanit', 'Inter Fallback', 'Kanit Fallback', ui-sans-serif, system-ui, sans-serif;
   /* ไม่ได้ self-host ฟอนต์ mono ไว้ — ใช้ของระบบ ยังไม่มีที่ไหนในเว็บเรียกใช้จริง */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -244,7 +706,7 @@
   --text-h3--line-height: 1.3;
 
   /* --- Radius / Shadow ----------------------------------------------------- */
-  --radius-card: 0.75rem;
+  --radius-card: 0.5rem;
   --radius-pill: 999px;
 
   --shadow-card: 0 1px 2px rgb(1 14 54 / 0.04), 0 8px 24px rgb(1 14 54 / 0.06);
@@ -636,4 +1098,10 @@
       font-size: 0.625rem;
     }
   }
+}
+
+/* Match the visual width of the other wordmarks without moving their labels. */
+#brands img[data-brand="eaton"],
+.catalog-brands img[data-brand="eaton"] {
+  transform: scale(.69);
 }

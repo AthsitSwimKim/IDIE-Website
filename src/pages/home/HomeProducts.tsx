@@ -24,7 +24,7 @@ export function HomeProducts() {
     เหมือนที่ทั้งหน้าใช้อยู่
   */
   return (
-    <Section>
+    <Section className="equipment-showcase">
       {/* items-start กัน flex-col ยืดปุ่มให้เต็มความกว้างบนจอแคบ */}
       <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
@@ -33,15 +33,15 @@ export function HomeProducts() {
           </Heading>
           <p className="text-ink-muted mt-4">{t(ui.home.productsLead)}</p>
         </div>
-        <Button to="/products" variant="outline" withArrow className="shrink-0">
+        <Button to="/products" withArrow className="shrink-0">
           {t(ui.nav.products)}
         </Button>
       </div>
 
-      <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {products.map((product, index) => (
           <li key={product.slug}>
-            <Reveal delay={index * 40}>
+            <Reveal className="h-full" delay={index * 40}>
               <ProductCard product={product} />
             </Reveal>
           </li>

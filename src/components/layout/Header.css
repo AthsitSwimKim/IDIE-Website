@@ -1,0 +1,157 @@
+.header-link[aria-expanded="true"] {
+  background: #edf5ff;
+  color: #003bac;
+}
+
+.header-dropdown {
+  z-index: 1;
+  width: max-content;
+  min-width: 17rem;
+  margin-top: .625rem;
+  padding: .5rem;
+  border: 1px solid #d4e4fa;
+  border-radius: 1.125rem;
+  background: linear-gradient(155deg, #f4faff, white 55%);
+  box-shadow: 0 18px 46px #031f5030, 0 3px 8px #07356d0d;
+}
+
+.header-dropdown:not([inert]) {
+  z-index: 2;
+}
+
+.header-dropdown::before {
+  content: "";
+  position: absolute;
+  inset: -.75rem 0 100%;
+}
+
+.header-dropdown::after {
+  content: "";
+  position: absolute;
+  inset: -1px 30% auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #1259ed, #26cfff, transparent);
+}
+
+.header-option {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .625rem .875rem .625rem .625rem;
+  border-radius: .75rem;
+  color: #10294b;
+}
+
+.header-option > span {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: .6875rem;
+  background: #e6f0ff;
+  color: #074ec4;
+}
+
+.header-option > svg {
+  color: #627b9e;
+}
+
+.header-option:is(:hover, :focus-visible, [aria-current="page"]) {
+  background: #eaf3ff;
+  color: #003bad;
+}
+
+.header-option:is(:hover, :focus-visible, [aria-current="page"]) > span {
+  background: linear-gradient(135deg, #0037b7, #0087df);
+  color: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header-option, .header-option > svg {
+    transition: background-color .18s, color .18s, transform .18s;
+  }
+
+  .header-option:is(:hover, :focus-visible) > svg {
+    transform: translateX(3px);
+    color: #0049ca;
+  }
+}
+
+.site-header {
+  background: #fff;
+  border-color: #dce6f5;
+}
+
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #368cff 22%, #55e5ff 34%, transparent 65%, #38bdf866);
+  pointer-events: none;
+}
+
+.header-brand > img {
+  filter: drop-shadow(0 3px 12px #2065ff24);
+}
+
+.header-brand > span[aria-hidden] > span:last-child {
+  color: #405675;
+}
+
+.header-link[aria-current="page"] {
+  position: relative;
+}
+
+.header-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 25% 0;
+  height: 2px;
+  border-radius: 4px;
+  background: #1455dc;
+  box-shadow: 0 0 10px #22d3ee55;
+}
+
+.header-tools > button {
+  color: #082452;
+  border-radius: 50%;
+}
+
+.header-tools > button:hover {
+  background: #edf5ff;
+}
+
+.header-tools fieldset {
+  background: #f2f6fc;
+  border: 1px solid #dce6f5;
+  border-radius: 2rem;
+  padding: 3px;
+}
+
+.header-tools fieldset button {
+  min-width: 2.25rem;
+  min-height: 2rem;
+  color: #425776;
+  border-radius: 2rem;
+}
+
+.header-tools fieldset button:is(:hover, [aria-pressed="true"]) {
+  background: #073eb8;
+  color: white;
+}
+
+.header-contact {
+  color: #fff;
+  background: linear-gradient(115deg, #0035ad, #0063d5);
+  box-shadow: inset 0 1px #ffffff80, 0 4px 20px #00bbff26;
+}
+
+.header-contact:hover {
+  filter: brightness(1.12);
+}
+
+.site-header :is(a, button):focus-visible {
+  outline: 2px solid #1455dc;
+  outline-offset: 2px;
+}

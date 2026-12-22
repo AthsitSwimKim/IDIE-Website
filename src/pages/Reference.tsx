@@ -1,11 +1,13 @@
+import { LoadError } from '@/components/sections/LoadError'
+import { useState } from 'react'
+import { PageHero } from '@/components/sections/PageHero'
 import type { SiteReference } from '@/types/content'
-import { AlertCircleIcon, RefreshIcon } from '@/components/ui/icons'
-import { Button, EmptyState, Heading, Section } from '@/components/ui'
+import { Button, Heading, ImageLightbox, Section } from '@/components/ui'
 import { Seo } from '@/components/layout/Seo'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { useLocale } from '@/hooks/useLocale'
 import { getReferenceCompanies, getSiteReferences, ui } from '@/data'
-import { cn } from '@/utils/cn'
+
 
 /**
  * หน้าลูกค้าอ้างอิง — กล่องข้อมูลโครงการ แล้วตามด้วยกำแพงโลโก้ลูกค้า
@@ -21,8 +23,16 @@ import { cn } from '@/utils/cn'
  */
 export default function Reference() {
   const { t } = useLocale()
-  const { data: references, loading, error, reload } = useAsyncData(getSiteReferences)
+  const { data: references, loading, error } = useAsyncData(getSiteReferences)
   const { data: companies } = useAsyncData(() => getReferenceCompanies())
+
+  const [query, setQuery] = useState('')
+  const [photo, setPhoto] = useState<SiteReference['image']>(null)
+  const term = query.trim().toLowerCase()
+  const matches = references?.filter(item =>
+    [item.name, item.customer, item.location].some(field =>
+      [field.th, field.en].some(value => value?.toLowerCase().includes(term))) ||
+      String(item.year ?? '').includes(term))
 
   return (
     <>
@@ -34,15 +44,28 @@ export default function Reference() {
         }}
       />
 
-      <Section tone="alt" spacing="lg">
-        <Heading level={1} eyebrow="REFERENCE">
+      <PageHero>
+        <Heading level={1}>
           {t(ui.pages.referenceTitle)}
         </Heading>
-        <p className="text-ink-muted mt-4 max-w-prose md:min-h-[3.5em]">{t(ui.pages.referenceLead)}</p>
-      </Section>
+        <p className="text-white/85 mt-4 max-w-prose">{t(ui.pages.referenceLead)}</p>
+      </PageHero>
 
-      <Section spacing="md">
-        <Heading level={2}>{t(ui.pages.referenceProjectsHeading)}</Heading>
+      <Section spacing="sm" className="[&>div]:max-w-[62rem]!">
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <Heading level={2}>{t(ui.pages.referenceProjectsHeading)}</Heading>
+          {!!references?.length && (
+            <label className="bg-white border-line focus-within:ring-3 focus-within:ring-primary-100 focus-within:border-primary-600 flex w-full items-center gap-3 rounded-md border px-4 sm:max-w-sm">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="text-primary-600 size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+              </svg>
+              <input type="search" className="h-12 min-w-0 flex-1 text-sm outline-none"
+                value={query} onChange={e => setQuery(e.target.value)}
+                aria-label={t(ui.labels.search)}
+                placeholder={t({ th: 'ค้นหาโครงการ ลูกค้า สถานที่ หรือปี', en: 'Project, client, location or year' })} />
+            </label>
+          )}
+        </div>
 
         {loading && !references && (
           <p className="text-ink-muted mt-8 text-sm">{t(ui.states.loading)}</p>
@@ -53,73 +76,48 @@ export default function Reference() {
           การบอกว่า "ยังไม่มีผลงาน" ตอน API ล่มคือการบอกข้อมูลที่ผิดกับผู้เข้าชม
         */}
         {error && (
-          <EmptyState
-            icon={<AlertCircleIcon aria-hidden="true" className="size-12" strokeWidth={1.5} />}
-            title={t(ui.states.loadFailedTitle)}
-            body={t(ui.states.loadFailedBody)}
-          >
-            <Button onClick={reload}>
-              <RefreshIcon aria-hidden="true" className="size-4 shrink-0" />
-              {t(ui.actions.retry)}
-            </Button>
-          </EmptyState>
+          <LoadError title={t({ th: 'ไม่สามารถแสดงรายชื่อโครงการที่ผ่านมาได้', en: 'Past projects are unavailable' })} />
         )}
 
-        {!error && references && references.length > 0 && (
-          /*
-            เส้นคั่นบนพื้นขาวแทนการ์ดพื้นสี — `divide-y` วาดเส้นเฉพาะระหว่างแถว
-            ไม่ใช่ทุกแถว จึงไม่มีเส้นซ้อนสองชั้นตรงรอยต่อ
-
-            มีแต่เส้นปิดท้าย ไม่มีเส้นบนสุด — หัวข้อของหมวดทำหน้าที่เปิดรายการอยู่แล้ว
-            เส้นที่คั่นระหว่างหัวข้อกับแถวแรกจึงเป็นเส้นส่วนเกิน
-
-            ใช้ `steel/40` หนา 2px แทน `border-line` ที่เป็นค่ามาตรฐานของระบบ เพราะเส้น
-            #e2e8f2 หนา 1px จางเกินกว่าจะคุมจังหวะสายตาในรายการที่แถวสูงราว 220px
-
-            เส้นคั่นกว้างเต็มคอนเทนเนอร์ ส่วนกลุ่มภาพกับรายละเอียดจัดกึ่งกลางในแต่ละแถว
-          */
-          <ul className="divide-steel/40 border-steel/40 mt-7 w-full divide-y-2 border-b-2">
-            {references.map((item) => (
+        {!error && matches && (matches.length ? (
+          <ul className="border-line divide-line mt-8 divide-y border-y border-t-primary-600">
+            {matches.map(item => (
               <li key={item.id}>
-                <ReferenceRow item={item} />
+                <ReferenceRow item={item} onExpand={() => setPhoto(item.image)} />
               </li>
             ))}
           </ul>
-        )}
+        ) : (
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <output>{t(ui.states.empty)}</output>
+            {query && <Button variant="outline" onClick={() => setQuery('')}>{t(ui.actions.clearFilters)}</Button>}
+          </div>
+        ))}
+        <ImageLightbox image={photo} onClose={() => setPhoto(null)} />
       </Section>
 
-      <Section tone="alt" spacing="md">
+      <Section tone="alt" spacing="md" id="client-logos">
         <Heading level={2}>{t(ui.pages.referenceLogosHeading)}</Heading>
 
         {companies && companies.length === 0 ? (
           <p className="text-ink-muted mt-8">{t(ui.states.empty)}</p>
         ) : (
-          <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="mt-8 grid auto-rows-[6.5rem] grid-cols-2 gap-3 sm:auto-rows-[8.5rem] sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 xl:auto-rows-[9rem]">
             {companies?.map((item) => (
-              <li key={item.id}>
-                <div
-                  className={cn(
-                    'group border-line bg-surface rounded-card flex aspect-3/2 items-center justify-center border p-5',
-                    'transition-colors duration-(--duration-ui) hover:border-primary-200',
-                  )}
-                >
-                  <img
-                    src={item.logo.src}
-                    srcSet={item.logo.srcSet}
-                    alt={t(item.logo.alt)}
-                    width={item.logo.width}
-                    height={item.logo.height}
-                    loading="lazy"
-                    decoding="async"
-                    className={cn(
-                      'h-full w-full object-contain',
-                      // แสดงสีเต็มตั้งแต่แรกตามที่ลูกค้าเลือก — โลโก้ลูกค้าคือหลักฐาน
-                      // ความน่าเชื่อถือ ไม่ควรต้อง hover ก่อนถึงจะเห็นว่าเป็นใคร
-                      'transition-transform duration-(--duration-ui) ease-(--ease-out-expo)',
-                      'group-hover:scale-105 motion-reduce:transform-none',
-                    )}
-                  />
-                </div>
+              <li
+                key={item.id}
+                className="client-mark group border-line hover:border-primary-200 grid min-h-0 min-w-0 place-items-center overflow-hidden rounded-xl border bg-white shadow-sm transition-[border-color,box-shadow] hover:shadow-md"
+              >
+                <img
+                  src={item.logo.src}
+                  srcSet={item.logo.srcSet}
+                  alt={t(item.logo.alt)}
+                  width={item.logo.width}
+                  height={item.logo.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-20 w-4/5 object-contain transition-transform duration-300 motion-safe:group-hover:scale-105 sm:h-28"
+                />
               </li>
             ))}
           </ul>
@@ -143,72 +141,39 @@ export default function Reference() {
  * โปรแกรมอ่านหน้าจอจะประกาศว่าอะไรคือชื่อโครงการ อะไรคือชื่อลูกค้า
  * แทนที่จะอ่านรวดเป็นข้อความก้อนเดียวจนแยกไม่ออก
  */
-function ReferenceRow({ item }: { item: SiteReference }) {
+function ReferenceRow({ item, onExpand }: { item: SiteReference; onExpand: () => void }) {
   const { t } = useLocale()
-
   return (
-    <article className="mx-auto flex w-full max-w-5xl flex-col gap-5 py-7 sm:flex-row sm:items-center sm:gap-9">
-      {/*
-        ภาพเป็นตัวกำหนดความสูงของแถวด้วยสัดส่วน 4:3 ส่วนข้อความจัดกึ่งกลางแนวตั้งเทียบ
-        กับภาพ (`items-center`) — รายละเอียดมีแค่สามบรรทัดซึ่งสั้นกว่าภาพเกือบทุกครั้ง
-        ถ้าปล่อยชิดบนจะเหลือช่องว่างใต้ข้อความเป็นแถบใหญ่จนแถวดูเอียงขึ้นข้างบน
-
-        แถวที่ไม่มีภาพกันคอลัมน์ซ้ายไว้เท่าเดิมและปล่อยว่าง ไม่ใส่กรอบหรือไอคอนแทนที่
-        แต่ยังคง `aspect-4/3` ไว้ ความสูงของแถวและตำแหน่งข้อความจึงเท่ากับแถวที่มีภาพ
-        กวาดสายตาลงมาทั้งรายการแล้วไม่มีแถวไหนสะดุด — ยกเว้นจอแคบที่เรียงเป็นแนวตั้ง
-        ซึ่งไม่มีคอลัมน์ให้เรียงอยู่แล้ว จึงซ่อนทิ้งไม่ให้เหลือช่องไฟค้าง
-      */}
-      <div
-        className={cn(
-          'rounded-card relative aspect-4/3 w-full shrink-0 overflow-hidden sm:w-56 lg:w-72',
-          !item.image && 'hidden sm:block',
-        )}
-      >
-        {item.image && (
-          <img
-            src={item.image.src}
-            srcSet={item.image.srcSet}
-            alt={t(item.image.alt)}
-            width={item.image.width}
-            height={item.image.height}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 size-full object-cover"
-          />
-        )}
-      </div>
-
-      <dl className="min-w-0 flex-1 text-base leading-relaxed">
-        {/*
-          หัวข้อกับค่าไหลเป็นข้อความก้อนเดียวกัน (`inline`) ไม่ใช่กล่อง flex คนละใบ —
-          ของเดิมพอชื่อโครงการยาวเกินที่ว่างข้างหลังหัวข้อ ชื่อจะกระโดดลงบรรทัดใหม่ทั้งก้อน
-          เหลือ "ชื่อโครงการ:" ลอยอยู่บรรทัดบนคนเดียว แบบ inline ชื่อจะเริ่มต่อจากหัวข้อ
-          บรรทัดเดียวกัน แล้วค่อยตัดลงบรรทัดถัดไปเมื่อเต็มจริง ๆ
-
-          ใช้ `text-pretty` ไม่ใช่ `text-balance` — balance จะเฉลี่ยความยาวทุกบรรทัดให้
-          เท่ากัน ทำให้บางชื่อตัดลงบรรทัดใหม่ทั้งที่บรรทัดแรกยังเหลือที่ว่างอีกครึ่งบรรทัด
-          ส่วน pretty เติมบรรทัดแรกให้เต็มก่อนแล้วค่อยขึ้นบรรทัดใหม่ แค่กันไม่ให้บรรทัด
-          สุดท้ายเหลือคำเดียว (เบราว์เซอร์ที่ยังไม่รองรับจะตัดบรรทัดแบบปกติ ซึ่งก็คือ
-          พฤติกรรมที่ต้องการอยู่แล้ว)
-        */}
-        <div className="text-pretty">
-          <dt className="text-steel inline">{t(ui.labels.projectName)}:</dt>{' '}
-          <dd className="text-ink inline text-lg font-medium">{t(item.name)}</dd>
+    <article className="mx-auto grid max-w-3xl items-center gap-5 py-7 sm:grid-cols-[32%_1fr] sm:gap-8 lg:grid-cols-[18rem_1fr] lg:gap-10">
+      {item.image && (
+        <button type="button" onClick={onExpand}
+          aria-label={t({ th: 'ขยายภาพ', en: 'Enlarge image' }) + ' ' + t(item.name)}
+          className="group bg-surface-alt rounded-card relative aspect-[16/9] w-full cursor-zoom-in overflow-hidden focus-visible:outline-offset-[-4px] sm:aspect-[4/3]">
+          <img src={item.image.src} srcSet={item.image.srcSet} alt={t(item.image.alt)}
+            loading="lazy" decoding="async"
+            className="absolute inset-0 size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+        </button>
+      )}
+      <dl className="min-w-0 space-y-2 [overflow-wrap:anywhere] sm:col-start-2">
+        <div className="flex items-baseline gap-x-4">
+          <dt className="text-primary-600 w-24 shrink-0 text-sm font-medium">{t(ui.labels.projectName)}</dt>
+          <dd className="text-navy-900 min-w-0 flex-1 text-[1.125rem] font-medium text-pretty">{t(item.name)}</dd>
         </div>
-
-        <Row label={t(ui.labels.customer)}>{t(item.customer)}</Row>
-        <Row label={t(ui.labels.location)}>{t(item.location)}</Row>
-        {item.year != null && <Row label={t(ui.labels.year)}>{item.year}</Row>}
+        <div className="flex items-baseline gap-x-4">
+          <dt className="text-ink-muted w-24 shrink-0">{t(ui.labels.customer)}</dt>
+          <dd className="min-w-0 flex-1">{t(item.customer)}</dd>
+        </div>
+        <div className="flex items-baseline gap-x-4">
+          <dt className="text-ink-muted w-24 shrink-0">{t(ui.labels.location)}</dt>
+          <dd className="min-w-0 flex-1">{t(item.location)}</dd>
+        </div>
+        {item.year != null && (
+          <div className="flex gap-x-4">
+            <dt className="text-ink-muted w-24 shrink-0">{t(ui.labels.year)}</dt>
+            <dd>{item.year}</dd>
+          </div>
+        )}
       </dl>
     </article>
-  )
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="mt-1.5">
-      <dt className="text-steel inline">{label}:</dt>{' '}
-      <dd className="text-ink inline">{children}</dd>
-    </div>
   )
 }

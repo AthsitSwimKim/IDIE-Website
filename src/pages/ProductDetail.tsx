@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/sections/PageHero'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import type { ProductImage } from '@/types/content'
@@ -59,13 +60,13 @@ export default function ProductDetail() {
         }}
       />
 
-      <Section tone="alt" spacing="lg">
+      <PageHero scene="studio" parent="products">
         <Heading level={1} eyebrow={brandName}>
           {product.name}
         </Heading>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {product.model && (
-            <span className="stat-figure text-ink-muted text-sm">{product.model}</span>
+            <span className="stat-figure text-white/85 text-sm">{product.model}</span>
           )}
           {category && <Badge tone="brand">{t(category)}</Badge>}
           {/*
@@ -78,15 +79,10 @@ export default function ProductDetail() {
             ) : null,
           )}
         </div>
-        <div className="mt-8">
-          <Button to="/products" variant="ghost">
-            {t(ui.productDetail.backToProducts)}
-          </Button>
-        </div>
-      </Section>
+      </PageHero>
 
       <Section>
-        <div className="grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
+        <div className="product-spec grid items-start gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-14">
           <div>
             {hero ? (
               <>
@@ -129,7 +125,7 @@ export default function ProductDetail() {
                   */}
                   <span
                     aria-hidden="true"
-                    className="border-line bg-surface text-ink-muted absolute top-3 right-3 z-10 grid size-8 place-items-center rounded-full border opacity-45 backdrop-blur-[2px] transition-opacity duration-(--duration-ui) group-hover:opacity-100"
+                    className="border-line bg-surface text-ink-muted absolute top-3 right-3 z-10 grid size-8 place-items-center rounded-full border opacity-80 backdrop-blur-[2px] transition-opacity duration-(--duration-ui) group-hover:opacity-100"
                   >
                     <ExpandIcon className="size-4" strokeWidth={1.75} />
                   </span>
@@ -209,7 +205,7 @@ export default function ProductDetail() {
               </Button>
             </div>
 
-            <dl className="border-line mt-9 divide-y border-t border-b">
+            <dl className="spec-list border-line mt-9 divide-y border-t border-b">
               <Row label={t(ui.labels.brand)} value={brandName} />
               {product.model && <Row label={t(ui.productDetail.modelLabel)} value={product.model} />}
               {category && <Row label={t(ui.labels.category)} value={t(category)} />}

@@ -1,3 +1,6 @@
+import { SignalWave } from '@/components/sections/SignalWave'
+import './admin.css'
+import { AdminIcon } from './components/AdminIcon'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui'
@@ -10,6 +13,7 @@ export default function AdminLogin() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [username, setUsername] = useState('')
+  const [visible, setVisible] = useState(false)
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -53,26 +57,25 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="bg-surface-alt grid min-h-dvh place-items-center p-6">
-      <div className="border-line bg-surface rounded-card w-full max-w-md border p-8">
-        {/*
-          โลโก้บอกว่านี่คือระบบหลังบ้านของใคร — หน้านี้เป็นหน้าเดียวของหลังบ้านที่เปิดได้
-          ก่อนล็อกอิน และเป็นหน้าที่พนักงานอาจเปิดจากลิงก์ที่ส่งต่อกันมาโดยไม่เห็นหัวเว็บ
-
-          ไม่ทำเป็นลิงก์กลับหน้าแรก — คนที่มาถึงหน้านี้ตั้งใจจะล็อกอิน การเผลอกดโลโก้
-          แล้วหลุดออกไปหน้าเว็บสาธารณะทั้งที่กรอกชื่อผู้ใช้ไปแล้วเสียเวลากว่าที่ได้
-        */}
-        <div className="mb-6">
-          <Logo size="md" />
+    <div lang="th" className="admin-login">
+      <div className="admin-login-photo">
+        <SignalWave />
+        <div className="admin-login-caption">
+          <Logo size="md" tone="dark" />
+          <p>ระบบจัดการเว็บไซต์</p>
+          <span>จัดการข่าวสาร ผลงาน และตำแหน่งงานของ IDIE</span>
         </div>
-
-        <p className="text-eyebrow text-primary-600 uppercase">IDIE Administrator</p>
-        <h1 className="text-h3 mt-2 font-semibold">เข้าสู่ระบบ</h1>
-        <p className="text-ink-muted mt-2 text-sm">
-          สำหรับทีมงานที่ดูแลข่าวสารและผลงานบนเว็บไซต์
-        </p>
-
-        <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-4">
+      </div>
+      <main className="mx-auto w-full max-w-lg px-6 py-10 sm:px-12">
+        <Logo size="md" className="lg:hidden!" />
+        <div className="mb-7 mt-8 lg:mt-0">
+          <p className="text-eyebrow text-primary-600 flex items-center gap-3 uppercase">
+            <span className="bg-primary-600 h-px w-8" /> IDIE Administrator
+          </p>
+          <h1 className="mt-3 text-3xl font-semibold">เข้าสู่ระบบ</h1>
+          <p className="text-ink-muted mt-2 text-sm">สำหรับผู้ดูแลเว็บไซต์ ID Industrial Engineering</p>
+        </div>
+        <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-5">
           <Field label="ชื่อผู้ใช้" htmlFor="username">
             <TextInput
               id="username"
@@ -84,14 +87,15 @@ export default function AdminLogin() {
           </Field>
 
           <Field label="รหัสผ่าน" htmlFor="password">
-            <TextInput
-              id="password"
-              type="password"
-              value={password}
-              onChange={setPassword}
-              autoComplete="current-password"
-              required
-            />
+            <div className="relative">
+              <TextInput id="password" type={visible ? 'text' : 'password'}
+                value={password} onChange={setPassword} className="pr-14"
+                autoComplete="current-password" required />
+              <button type="button" className="text-ink-muted absolute inset-y-0 right-0 grid w-12 place-items-center"
+                onClick={() => setVisible(!visible)} aria-label={visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}>
+                <AdminIcon name={visible ? 'hidden' : 'eye'} />
+              </button>
+            </div>
           </Field>
 
           {error && (
@@ -100,7 +104,7 @@ export default function AdminLogin() {
             </p>
           )}
 
-          <Button type="submit" fullWidth disabled={busy}>
+          <Button type="submit" withArrow fullWidth disabled={busy}>
             {busy ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}
           </Button>
         </form>
@@ -110,16 +114,20 @@ export default function AdminLogin() {
           ไม่เกิดอะไรแย่กว่าการบอกตรง ๆ ว่าต้องทำอย่างไร ข้อความนี้จึงเขียนถึงทั้งสองกรณี
           คือยังมีเพื่อนร่วมทีมช่วยได้ กับเหลือคนเดียวจนต้องพึ่งเครื่องเซิร์ฟเวอร์
         */}
-        <p className="text-ink-muted mt-6 text-xs">
-          ลืมรหัสผ่าน หรือต้องการบัญชีใหม่ — ให้แอดมินอีกคนเข้าไปที่หน้า “บัญชีผู้ใช้”
+        <details className="text-ink-muted border-line mt-7 border-t pt-5 text-sm">
+          <summary className="text-primary-600 mb-3 cursor-pointer font-medium">ลืมรหัสผ่านหรือต้องการบัญชีใหม่</summary>
+          <p>
+          ให้แอดมินอีกคนเข้าไปที่หน้า “บัญชีผู้ใช้”
           แล้วตั้งรหัสใหม่หรือเพิ่มบัญชีให้
           {usesPhpApi ? (
             <> ถ้ายังไม่เคยติดตั้งระบบ ให้เจ้าของเว็บไซต์เปิดหน้าติดตั้งครั้งแรกตามคู่มือที่ได้รับ</>
           ) : (
             <> ถ้าไม่มีใครเข้าระบบได้เลย ให้ผู้ดูแลเซิร์ฟเวอร์ใช้คำสั่งสร้างบัญชีตามคู่มือติดตั้ง</>
           )}
-        </p>
-      </div>
+          </p>
+        </details>
+        <a href="/" className="admin-return"><AdminIcon name="site" /> กลับไปหน้าเว็บไซต์</a>
+      </main>
     </div>
   )
 }

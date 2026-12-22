@@ -14,7 +14,7 @@ export function HistoryPanel({onChanged}: {onChanged:()=>void}) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-lg font-semibold">ถังขยะและประวัติการแก้ไข</h2>
         <p className="text-ink-muted mt-1 text-sm">กู้คืนได้ภายใน 30 วัน รวมถึงตรวจรูปภาพและแคชหน้าเว็บ</p></div>
-      <Button variant="outline" size="sm" onClick={()=>setOpen(!open)}>{open?'ปิด':'ดูรายการ'}</Button>
+      <Button variant="outline" size="sm" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'ปิด':'ดูรายการ'}</Button>
     </div>
     {open && <HistoryDetails onChanged={onChanged} />}
   </section>
@@ -43,7 +43,7 @@ function HistoryDetails({onChanged}: {onChanged:()=>void}) {
     finally {setBusy(false)}
   }
   const rows=data?.items.filter(i=>i.deleted===(tab==='trash') && (i.title+' '+sections[i.kind]).toLowerCase().includes(search.trim().toLowerCase())) ?? []
-  return <div className="mt-5 space-y-4 text-sm">
+  return <div className="border-line mt-5 space-y-5 border-t pt-5 text-sm">
     <div className="flex flex-wrap gap-2">
       {(['trash','versions','storage'] as const).map(key=><Button key={key} size="sm" variant={tab===key?'outline':'ghost'}
         onClick={()=>{setTab(key);setSearch('')}}>{{trash:'ถังขยะ',versions:'ประวัติ',storage:'รูปภาพและแคช'}[key]}</Button>)}

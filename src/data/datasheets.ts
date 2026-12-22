@@ -30,8 +30,11 @@ let cache: Datasheet[] | null = null
 
 export async function loadDatasheets(): Promise<Datasheet[]> {
   if (!cache) {
-    const module = await import('@/data/datasheets.generated')
-    cache = module.generatedDatasheets
+    const [{ generatedDatasheets }, { eatonDatasheets }] = await Promise.all([
+      import('@/data/datasheets.generated'),
+      import('@/data/datasheets-eaton.generated'),
+    ])
+    cache = [...generatedDatasheets, ...eatonDatasheets]
   }
   return cache
 }

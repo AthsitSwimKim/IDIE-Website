@@ -28,17 +28,9 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <Link
       to={`/products/${product.slug}`}
-      className="group focus-visible:outline-primary-600 block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
+      className="catalog-item group focus-visible:outline-primary-600 border-line rounded-card flex h-full flex-col overflow-hidden border bg-white pb-5 hover:border-primary-400 focus-visible:outline-2 focus-visible:outline-offset-4"
     >
-      {/*
-        เงานุ่มตั้งแต่ยังไม่ชี้เมาส์ — กรอบเส้น #e2e8f2 บนพื้นขาวของหน้าแทบไม่มีน้ำหนัก
-        พอเรียงกัน 24 ใบจึงกลายเป็นตารางภาพลอย ๆ ที่มองไม่ออกว่าแต่ละใบจบตรงไหน
-        ชี้เมาส์แล้วเงาลึกขึ้นเป็น shadow-lift และเส้นขอบเปลี่ยนเป็นน้ำเงินอ่อน
-
-        border-color ต้องอยู่ในรายการ transition ด้วย ไม่งั้นสีขอบกระโดดทันที
-        ขณะที่เงาค่อย ๆ ไล่ กลายเป็นสองจังหวะที่ไม่ตรงกัน
-      */}
-      <span className="border-line rounded-card bg-surface-alt shadow-card group-hover:border-primary-300 group-hover:shadow-lift block overflow-hidden border transition-[box-shadow,border-color] duration-(--duration-ui)">
+      <span className="border-line block overflow-hidden border-b bg-white p-3 sm:p-5">
         {product.card ? (
           <img
             src={product.card.src}
@@ -47,7 +39,7 @@ export function ProductCard({ product }: ProductCardProps) {
             height={product.card.height}
             loading="lazy"
             decoding="async"
-            className="block aspect-square w-full object-cover"
+            className="block aspect-square w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
           />
         ) : (
           <span className="text-ink-muted flex aspect-square w-full items-center justify-center text-center text-xs">
@@ -90,7 +82,7 @@ export function ProductCard({ product }: ProductCardProps) {
         sm:min-h-0 ปลดออกตั้งแต่จอ 640 ขึ้นไป — ที่นั่นการ์ดกว้างพอให้รหัสอยู่บรรทัดเดียว
         เสมอ การจองที่จะกลายเป็นช่องว่างเปล่าโดยไม่ได้แก้อะไร
       */}
-      <span className="mt-3 block min-h-[calc(2lh_+_6px)] text-xs sm:min-h-0">
+      <span className="mx-3 mt-3 block md:mx-4 min-h-[calc(2lh_+_6px)] text-xs sm:min-h-0">
         {/*
           ใส่กรอบเม็ดยาแทนบรรทัดข้อความเปล่า — รหัสรุ่นเป็นข้อมูลคนละชนิดกับชื่อสินค้า
           ทรงเดียวกับ `Badge` โทน neutral ที่ใช้ในหน้ารายละเอียดสินค้า แต่เขียนสดตรงนี้
@@ -111,7 +103,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <span
           aria-hidden={product.model ? undefined : 'true'}
           className={cn(
-            'stat-figure border-line bg-surface-alt text-ink rounded-pill [[data-tone=alt]_&]:bg-surface inline-block border px-2 py-0.5 text-xs',
+            'stat-figure border-primary-100 bg-primary-50 text-primary-700 rounded [overflow-wrap:anywhere] [[data-tone=alt]_&]:bg-surface inline-block border px-2 py-0.5 text-xs',
             !product.model && 'invisible',
           )}
         >
@@ -137,7 +129,7 @@ export function ProductCard({ product }: ProductCardProps) {
         อย่าง ุ ู ชนกับเส้น และในตารางที่มีการ์ดหลายสิบใบ เส้นใต้ที่โผล่มาอ่านเหมือน
         ข้อความเปลี่ยนรูปร่าง มากกว่าจะอ่านเหมือนสัญญาณว่ากดได้
       */}
-      <span className="group-hover:text-primary-600 mt-2 block text-sm leading-snug! font-semibold transition-colors duration-(--duration-ui)">
+      <span className="group-hover:text-primary-600 mx-3 mt-2 block md:mx-4 text-sm lg:text-base [overflow-wrap:anywhere] leading-snug! font-semibold transition-colors duration-(--duration-ui)">
         {product.name}
       </span>
     </Link>

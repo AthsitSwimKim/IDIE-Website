@@ -29,16 +29,16 @@ export function EngineeringStats() {
   if (shown.length === 0) return null
 
   return (
-    <Section tone="dark" className="blueprint-grid">
-      <Heading level={2} eyebrow="BY THE NUMBERS" align="center">
+    <Section tone="dark" className="results-band">
+      <Heading level={2} eyebrow="BY THE NUMBERS">
         {t(ui.home.statsTitle)}
       </Heading>
 
-      <dl className="mt-12 grid gap-10 sm:grid-cols-2">
+      <dl className="grid grid-cols-2 divide-x divide-white/30">
         {shown.map((stat) => (
-          <div key={stat.id} className="text-center">
-            <dt className="order-2 mt-3 text-sm text-white/60">{t(stat.label)}</dt>
-            <dd className="stat-figure text-display font-bold text-white">
+          <div key={stat.id} className="flex flex-col px-4 text-center">
+            <dt className="order-2 mt-3 text-sm text-white/80">{t(stat.label)}</dt>
+            <dd className="stat-figure font-semibold text-white">
               {stat.value}
               {stat.suffix && <span className="text-accent-glow">{stat.suffix}</span>}
             </dd>

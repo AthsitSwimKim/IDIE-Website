@@ -1,3 +1,5 @@
+import { LoadError } from '@/components/sections/LoadError'
+import { PageHero } from '@/components/sections/PageHero'
 import { Badge, Button, Heading, KeepPhrases, Section } from '@/components/ui'
 import { Seo } from '@/components/layout/Seo'
 import { useAsyncData } from '@/hooks/useAsyncData'
@@ -15,37 +17,34 @@ import { careersEmail, getJobOpenings, ui } from '@/data'
  */
 export default function Careers() {
   const { t } = useLocale()
-  const { data: jobs, loading, error, reload } = useAsyncData(getJobOpenings)
+  const { data: jobs, loading, error } = useAsyncData(getJobOpenings)
 
   return (
     <>
       <Seo title={ui.careers.title} description={ui.careers.lead} />
 
-      <Section tone="alt" spacing="lg">
-        <Heading level={1} eyebrow="CAREERS">
+      <PageHero scene="engineer">
+        <Heading level={1}>
           {t(ui.careers.title)}
         </Heading>
-        <p className="text-ink-muted mt-4 max-w-prose md:min-h-[3.5em]">
+        <p className="text-white/85 mt-4 max-w-prose">
           <KeepPhrases>{t(ui.careers.lead)}</KeepPhrases>
         </p>
-      </Section>
+      </PageHero>
 
       <Section>
         <Heading level={2}>{t(ui.careers.openPositions)}</Heading>
 
          {loading && !jobs && <output className="text-ink-muted mt-8 block">{t({ th: 'กำลังโหลดตำแหน่งที่เปิดรับ…', en: 'Loading open positions…' })}</output>}
-        {error && <div role="alert" className="border-line rounded-card mt-8 border p-7">
-          <p>{t({ th: 'โหลดตำแหน่งที่เปิดรับไม่สำเร็จ กรุณาลองอีกครั้ง', en: 'Unable to load open positions. Please try again.' })}</p>
-          <Button variant="outline" className="mt-4" onClick={reload}>{t({ th: 'ลองใหม่', en: 'Try again' })}</Button>
-        </div>}
-        {!loading && !error && jobs?.length === 0 && <section aria-live="polite" className="border-line bg-surface rounded-card mt-8 border p-7 md:p-9">
+        {error && <LoadError title={t({ th: 'ไม่สามารถแสดงตำแหน่งงานที่เปิดรับได้', en: 'Open positions are unavailable' })} />}
+        {!loading && !error && jobs?.length === 0 && <section aria-live="polite" className="border-line border-l-primary-600 border-l-4 bg-surface rounded-card mt-8 border p-7 md:p-9">
           <h3 className="text-h3 font-semibold">{t({ th: 'ขณะนี้ยังไม่มีตำแหน่งที่เปิดรับสมัคร', en: 'There are currently no open positions.' })}</h3>
           <p className="text-ink-muted mt-3">{t({ th: 'ขอบคุณที่สนใจร่วมงานกับเรา กรุณากลับมาตรวจสอบตำแหน่งที่เปิดรับอีกครั้ง', en: 'Thank you for your interest in joining us. Please check back for future openings.' })}</p>
         </section>}
         <ul className="mt-8 space-y-6">
           {jobs?.map((job) => (
             <li key={job.slug}>
-              <article className="border-line bg-surface rounded-card border p-7 md:p-9">
+              <article className="job-listing">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <h3 className="text-h3 font-semibold">{t(job.title)}</h3>
@@ -64,7 +63,7 @@ export default function Careers() {
                   </div>
                 </div>
 
-                <div className="mt-7 grid gap-8 md:grid-cols-2">
+                <div className="mt-7 grid gap-8 border-t border-line pt-7 md:grid-cols-2">
                   <div>
                     <h4 className="text-ink text-base font-semibold">
                       {t(ui.careers.responsibilities)}

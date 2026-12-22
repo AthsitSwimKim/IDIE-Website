@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/sections/PageHero'
 import { useParams } from 'react-router-dom'
 import { Badge, Button, CoverImage, Heading, KeepPhrases, Section } from '@/components/ui'
 import { CheckIcon } from '@/components/ui/icons'
@@ -7,7 +8,7 @@ import NotFound from '@/pages/NotFound'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { useLocale } from '@/hooks/useLocale'
 import { getServiceBySlug, serviceDepth, ui } from '@/data'
-import { industronicPath, intercomBrandLink, intercomPath, intercomSeo } from '@/data/intercomSeo'
+import { intercomPath, intercomSeo } from '@/data/intercomSeo'
 import { industrialServiceSearch } from '@/data/industrialServiceSearch'
 
 /**
@@ -39,27 +40,22 @@ export default function ServiceDetail() {
     <>
       <Seo title={metadata?.title ?? service.name} description={description} />
 
-      <Section tone="alt" spacing="lg">
-        <Heading level={1} eyebrow="SERVICE">
+      <PageHero scene="engineer" parent="services">
+        <Heading level={1}>
           {t(heading)}
         </Heading>
-        <p className="text-ink-muted mt-4 max-w-prose text-lg">
+        <p className="text-white/85 mt-4 max-w-prose text-lg">
           <KeepPhrases>{t(description)}</KeepPhrases>
         </p>
         {isIntercom && locale === 'en' && (
-          <p lang="th" className="text-ink-muted mt-3 max-w-prose">{intercomSeo.description.th}</p>
+          <p lang="th" className="text-white/85 mt-3 max-w-prose">{intercomSeo.description.th}</p>
         )}
         <div className="mt-8 flex flex-wrap gap-3">
-          {isIntercom && (
-            <Button to={industronicPath} variant="outline" withArrow>
-              {t(intercomBrandLink)}
-            </Button>
-          )}
-          <Button to="/services" variant="ghost">
-            {t(ui.serviceDetail.backToServices)}
+          <Button to={`/contact?service=${service.slug}`} withArrow>
+            {t(ui.nav.contact)}
           </Button>
         </div>
-      </Section>
+      </PageHero>
 
       <Section>
         <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
@@ -122,12 +118,12 @@ export default function ServiceDetail() {
       </Section>
 
       <Section tone="alt">
-        <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
+        <div className="detail-columns grid gap-10 md:grid-cols-2 lg:gap-16">
           <div>
             <Heading level={2}>{t(ui.serviceDetail.scopeHeading)}</Heading>
             <ul className="border-line mt-5 divide-y border-t border-b">
               {service.scope.map((item) => (
-                <li key={item.en} className="flex gap-3 py-3">
+                <li key={item.en} className="flex gap-3 py-4">
                   <span
                     aria-hidden="true"
                     className="bg-primary-600 mt-[0.7em] size-1.5 shrink-0 rounded-full"
@@ -142,7 +138,7 @@ export default function ServiceDetail() {
             <Heading level={2}>{t(ui.serviceDetail.applicationsHeading)}</Heading>
             <ul className="border-line mt-5 divide-y border-t border-b">
               {service.applications.map((item) => (
-                <li key={item.en} className="flex gap-3 py-3">
+                <li key={item.en} className="flex gap-3 py-4">
                   <span
                     aria-hidden="true"
                     className="bg-accent-cyan mt-[0.7em] size-1.5 shrink-0 rounded-full"

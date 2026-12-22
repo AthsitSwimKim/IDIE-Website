@@ -19,9 +19,9 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       to={`/projects/${project.slug}`}
-      className="group border-line bg-surface rounded-card hover:shadow-lift hover:border-primary-200 flex h-full flex-col overflow-hidden border transition-[box-shadow,border-color] duration-(--duration-ui)"
+      className="story-card group flex h-full flex-col"
     >
-      <span className="bg-surface-alt block aspect-[3/2] overflow-hidden">
+      <span className="bg-surface-alt block aspect-[16/10] overflow-hidden rounded-card">
         <img
           src={project.cover.src}
           srcSet={project.cover.srcSet}
@@ -34,7 +34,7 @@ export function ProjectCard({ project }: { project: Project }) {
         />
       </span>
 
-      <span className="flex flex-1 flex-col p-5">
+      <span className="flex flex-1 flex-col pt-5 pb-6">
         <span className="flex flex-wrap items-center gap-2">
           {industry && <Badge tone="brand">{t(industry.name)}</Badge>}
           {project.year && <span className="text-ink-muted text-xs">{project.year}</span>}
@@ -50,7 +50,7 @@ export function ProjectCard({ project }: { project: Project }) {
           กับวรรณยุกต์ซ้อนได้สองชั้น กฎ :lang(th) ใน theme.css ที่ให้ระยะบรรทัด 1.75
           จึงเป็นค่าที่ถูกต้องแล้วสำหรับที่นี่
         */}
-        <span className="group-hover:text-primary-600 mt-3 text-base font-semibold">
+        <span className="group-hover:text-primary-600 mt-3 text-lg leading-snug font-semibold">
           {t(project.name)}
         </span>
         {/* ชื่อลูกค้าเป็น 16px อยู่แล้วก่อนแก้ ส่วนบรรทัดสถานที่ไม่ได้ระบุขนาดจึงตกไปใช้ 18px */}

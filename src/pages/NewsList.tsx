@@ -1,6 +1,8 @@
+import { LoadError } from '@/components/sections/LoadError'
+import { PageHero } from '@/components/sections/PageHero'
 import { useSearchParams } from 'react-router-dom'
 import { Button, EmptyState, Heading, Pagination, Section } from '@/components/ui'
-import { AlertCircleIcon, NewspaperIcon, RefreshIcon } from '@/components/ui/icons'
+import { NewspaperIcon } from '@/components/ui/icons'
 import { NewsCard } from '@/components/sections/NewsCard'
 import { Seo } from '@/components/layout/Seo'
 import { useAsyncData } from '@/hooks/useAsyncData'
@@ -33,15 +35,18 @@ const PAGE_SIZE = 12
 export default function NewsList() {
   const { t } = useLocale()
   const [params, setParams] = useSearchParams()
-  const { data: news, loading, error, reload } = useAsyncData(getNews)
+  const { data: news, loading, error } = useAsyncData(getNews)
 
-  const total = news?.length ?? 0
+  const categories = [...new Set(news?.map(article => article.category))]
+  const category = categories.find(key => key === params.get('category'))
+  const filtered = news?.filter(article => !category || article.category === category)
+  const total = filtered?.length ?? 0
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   // บีบเลขหน้าให้อยู่ในช่วงที่มีจริง — ลิงก์เก่าที่ชี้ไปหน้า 5 ตอนข่าวเหลือสองหน้า
   // ต้องเห็นข่าว ไม่ใช่เห็นหน้าว่าง
   const page = Math.min(Math.max(Number(params.get('page')) || 1, 1), totalPages)
   const from = (page - 1) * PAGE_SIZE
-  const visible = news?.slice(from, from + PAGE_SIZE)
+  const visible = filtered?.slice(from, from + PAGE_SIZE)
 
   /**
    * เปลี่ยนหน้าแล้วพากลับขึ้นไปที่หัวรายการ ไม่ปล่อยให้ค้างอยู่ท้ายหน้าเดิม
@@ -61,25 +66,46 @@ export default function NewsList() {
     <>
       <Seo title={ui.news.title} description={ui.news.lead} />
 
-      <Section tone="alt" spacing="lg">
-        <Heading level={1} eyebrow="NEWS">
+      <PageHero scene="engineer">
+        <Heading level={1}>
           {t(ui.news.title)}
         </Heading>
-        <p className="text-ink-muted mt-4 max-w-prose md:min-h-[3.5em]">{t(ui.news.lead)}</p>
-      </Section>
+        <p className="text-white/85 mt-4 max-w-prose">{t(ui.news.lead)}</p>
+      </PageHero>
 
-      <Section>
+      <Section spacing="sm">
         {loading && !news && <p className="text-ink-muted text-sm">{t(ui.states.loading)}</p>}
 
         {news && news.length > 0 && (
           <div id={RESULTS_ID}>
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {visible?.map((article) => (
-                <li key={article.slug}>
-                  <NewsCard article={article} />
-                </li>
+            <div className="content-toolbar mb-8 flex flex-wrap items-center justify-between gap-4">
+            <Heading level={2}>{t({ th: 'ข่าวสารล่าสุด', en: 'Latest news' })}</Heading>
+            {categories.length > 1 && (
+              <div className="flex flex-wrap gap-2">
+                {[undefined, ...categories].map(key => (
+                  <button type="button" key={key ?? 'all'} aria-pressed={category === key}
+                    className="text-ink-muted hover:bg-white aria-pressed:bg-primary-600 min-h-11 rounded-md px-4 text-sm font-medium transition-colors aria-pressed:text-white"
+                    onClick={() => {
+                      const next = new URLSearchParams(params)
+                      if (key) next.set('category', key)
+                      else next.delete('category')
+                      next.delete('page')
+                      setParams(next, { replace: true })
+                    }}>
+                    {t(key ? ui.newsCategory[key] : ui.labels.all)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          {page === 1 && visible?.[0] && <NewsCard article={visible[0]} featured />}
+          {(page > 1 || (visible?.length ?? 0) > 1) && (
+            <ul className={visible?.length === 3 && page === 1 ? "mt-7 grid gap-6 sm:grid-cols-2" : "mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"}>
+              {visible?.slice(page === 1 ? 1 : 0).map(article => (
+                <li key={article.slug}><NewsCard article={article} /></li>
               ))}
             </ul>
+          )}
 
             {/*
               ข้อความบอกตำแหน่งอยู่ซ้าย ปุ่มเปลี่ยนหน้าอยู่ขวา — วางแบบเดียวกับหน้าสินค้า
@@ -113,20 +139,7 @@ export default function NewsList() {
           การบอกว่า "ยังไม่มีข่าว" ตอน API ล่มคือการบอกข้อมูลที่ผิดกับผู้เข้าชม
         */}
         {error && (
-          <EmptyState
-            icon={<AlertCircleIcon aria-hidden="true" className="size-12" strokeWidth={1.5} />}
-            title={t(ui.states.loadFailedTitle)}
-            body={t(ui.states.loadFailedBody)}
-          >
-            {/*
-              เรียก loader ใหม่แทน location.reload() — สิ่งที่ล้มคือคำขอเดียว
-              ไม่มีเหตุผลให้ผู้ใช้ต้องโหลดทั้งหน้าใหม่แล้วถูกพากลับไปบนสุด
-            */}
-            <Button onClick={reload}>
-              <RefreshIcon aria-hidden="true" className="size-4 shrink-0" />
-              {t(ui.actions.retry)}
-            </Button>
-          </EmptyState>
+          <LoadError title={t({ th: 'ไม่สามารถแสดงข่าวสารได้', en: 'News is unavailable' })} />
         )}
 
         {!error && news?.length === 0 && (

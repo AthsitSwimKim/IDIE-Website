@@ -18,7 +18,7 @@ export const ui = {
     news: { th: 'ข่าวสาร', en: 'News' },
     careers: { th: 'ร่วมงานกับเรา', en: 'Careers' },
     contact: { th: 'ติดต่อเรา', en: 'Contact Us' },
-    brands: { th: 'แบรนด์คู่ค้า', en: 'Brand Partners' },
+    brands: { th: 'แบรนด์พาร์ทเนอร์', en: 'Brand Partners' },
   },
 
   footer: {
@@ -35,14 +35,14 @@ export const ui = {
   },
 
   brandsPage: {
-    title: { th: 'แบรนด์คู่ค้าของเรา', en: 'Our brand partners' },
+    title: { th: 'แบรนด์พาร์ทเนอร์ของเรา', en: 'Our brand partners' },
     lead: {
-      th: 'IDIE เป็นตัวแทนจำหน่ายผู้ผลิตอุปกรณ์สื่อสารและสัญญาณเตือนภัยจากยุโรป ที่ฝ่ายวิศวกรรมของโรงงานปิโตรเคมีรู้จักและระบุในสเปกอยู่แล้ว',
-      en: 'IDIE distributes European manufacturers of communication and signalling equipment that plant engineering teams already know and specify.',
+      th: 'เลือกดูอุปกรณ์สื่อสาร สัญญาณเตือนภัย และกล้องวงจรปิดสำหรับโรงงานอุตสาหกรรมจากทั้ง 4 แบรนด์ที่ IDIE จัดจำหน่าย',
+      en: 'Explore industrial communication, signalling and CCTV equipment from the four brands supplied by IDIE.',
     },
     seoDescription: {
-      th: 'Industronic, FHF และ MEDC — แบรนด์ผู้ผลิตอุปกรณ์สื่อสารและสัญญาณเตือนภัยที่ IDIE เป็นตัวแทนจำหน่าย',
-      en: 'Industronic, FHF and MEDC — the communication and signalling manufacturers IDIE distributes.',
+      th: 'ดูสินค้าจาก Industronic, FHF, MEDC และ EATON สำหรับระบบสื่อสาร สัญญาณเตือนภัย และกล้องวงจรปิดอุตสาหกรรม',
+      en: 'Explore industrial communication, signalling and CCTV products from Industronic, FHF, MEDC and EATON.',
     },
     suppliesHeading: { th: 'สินค้าที่จัดจำหน่าย', en: 'What we supply' },
     viewProducts: { th: 'ดูสินค้าของแบรนด์นี้', en: 'View products' },
@@ -74,7 +74,6 @@ export const ui = {
     viewAll: { th: 'ดูทั้งหมด', en: 'View all' },
     viewAllReferences: { th: 'ดูลูกค้าทั้งหมด', en: 'View all references' },
     contactInquiry: { th: 'ติดต่อสอบถาม', en: 'Contact for inquiry' },
-    consultEngineer: { th: 'ปรึกษาวิศวกร', en: 'Talk to an engineer' },
     requestInformation: { th: 'ขอข้อมูลเพิ่มเติม', en: 'Request information' },
     clearFilters: { th: 'ล้างตัวกรอง', en: 'Clear filters' },
     backToTop: { th: 'กลับขึ้นด้านบน', en: 'Back to top' },
@@ -98,8 +97,8 @@ export const ui = {
     */
     loadFailedTitle: { th: 'ไม่สามารถโหลดข้อมูลได้', en: 'Unable to load this content' },
     loadFailedBody: {
-      th: 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง',
-      en: 'A connection error occurred. Please try again.',
+      th: 'เกิดข้อผิดพลาด ขออภัยในความไม่สะดวก',
+      en: 'An error occurred while loading this information. We apologize for the inconvenience.',
     },
     errorBody: {
       th: 'ส่วนนี้ของหน้าโหลดไม่สำเร็จ ส่วนอื่นของเว็บไซต์ยังใช้งานได้ตามปกติ',
@@ -266,7 +265,7 @@ export const ui = {
       th: 'ดาวน์โหลดเอกสารข้อมูลจำเพาะ (Datasheet) มาตรฐานจากผู้ผลิต ครบทุกรุ่นที่ IDIE จัดจำหน่าย',
       en: 'Download manufacturer specification sheets (datasheets), covering every model IDIE supplies.',
     },
-    backToBrands: { th: 'กลับไปหน้าแบรนด์คู่ค้า', en: 'Back to brand partners' },
+    backToBrands: { th: 'กลับไปหน้าแบรนด์พาร์ทเนอร์', en: 'Back to brand partners' },
     downloadCentre: { th: 'ศูนย์ดาวน์โหลดของผู้ผลิต', en: 'Manufacturer download centre' },
     searchLabel: { th: 'ค้นหา', en: 'Search' },
     searchPlaceholder: { th: 'ชื่อรุ่นหรือชื่อเอกสาร', en: 'Model or document name' },
@@ -404,7 +403,7 @@ export const ui = {
   },
 
   contact: {
-    title: { th: 'ติดต่อเรา', en: 'Contact us' },
+    title: { th: 'ติดต่อเรา', en: 'Contact Us' },
     lead: {
       th: 'ปรึกษาหรือส่งรายละเอียดสเปก แบบผังงาน และข้อซักถามทางเทคนิค ทีมวิศวกรพร้อมตอบกลับด้วยแนวทางที่ตรงกับพื้นที่ใช้งานจริง',
       en: 'Ask us anything, or send your specifications, layout drawings and technical questions. Our engineers will reply with an approach that fits the way the area is actually used.',

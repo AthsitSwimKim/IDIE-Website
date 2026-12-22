@@ -38,7 +38,7 @@ export function Heading({
   const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4'
 
   return (
-    <div className={cn(align === 'center' && 'text-center', className)}>
+    <div className={cn(level === 2 && 'section-title', align === 'center' && 'text-center', className)}>
       {eyebrow && (
         <p
           className={cn(

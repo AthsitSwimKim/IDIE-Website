@@ -16,9 +16,9 @@ export function CareerCta() {
   if (!jobs?.length) return null
 
   return (
-    <Section tone="alt">
+    <Section className="career-feature">
       {/* items-start กัน flex-col ยืดปุ่มให้เต็มความกว้างบนจอแคบ */}
-      <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div className="career-copy flex flex-col items-start gap-7">
         <div className="max-w-2xl">
           <Heading level={2} eyebrow="CAREERS">
             {t(ui.home.careerTitle)}

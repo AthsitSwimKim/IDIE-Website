@@ -114,7 +114,7 @@ export async function getProductBrands(): Promise<Brand[]> {
 }
 
 export async function getBrandById(id: string): Promise<Brand | null> {
-  return brands.find((b) => b.id === id) ?? null
+  return productBrands.find((b) => b.id === id) ?? null
 }
 
 /** ดาต้าชีตหนึ่งหมวด พร้อมชื่อหมวดที่แปลแล้ว — component ไม่ต้องรู้จัก map ของ slug */

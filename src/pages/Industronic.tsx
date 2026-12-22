@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/sections/PageHero'
 import { Seo } from '@/components/layout/Seo'
 import { Button, Heading, Section } from '@/components/ui'
 import { brandSupplies } from '@/data/brands'
@@ -11,23 +12,23 @@ export default function Industronic() {
     <>
       <Seo title={industronicSeo.title} description={industronicSeo.description} />
 
-      <Section tone="alt" spacing="lg">
+      <PageHero scene="engineer" parent="brands">
         <Heading level={1}>{t(industronicSeo.heading)}</Heading>
-        <p className="text-ink-muted mt-4 max-w-prose text-lg">{t(industronicSeo.description)}</p>
+        <p className="text-white/85 mt-4 max-w-prose text-lg">{t(industronicSeo.description)}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button to="/contact?service=intercommunication-system" withArrow>
             {t({ th: 'ปรึกษาและขอใบเสนอราคา', en: 'Discuss your project or request a quote' })}
           </Button>
-          <Button href={industronicPartnerUrl} variant="outline">
+          <Button href={industronicPartnerUrl} variant="onDark">
             {t({ th: 'ดูรายชื่อพันธมิตรจากผู้ผลิต', en: 'See the manufacturer’s partner listing' })}
           </Button>
         </div>
-      </Section>
+      </PageHero>
 
       <Section>
         <Heading level={2}>{t({ th: 'อุปกรณ์และเอกสารทางเทคนิค', en: 'Equipment and technical documentation' })}</Heading>
-        <ul className="text-ink-muted mt-4 list-disc space-y-2 pl-5">
-          {brandSupplies.industronic.map((item) => <li key={item.en}>{t(item)}</li>)}
+        <ul className="mt-7 grid gap-4 sm:grid-cols-2">
+          {brandSupplies.industronic.map((item) => <li className="border-t border-primary-600 bg-surface-alt p-6 font-semibold" key={item.en}>{t(item)}</li>)}
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button to="/products?brand=industronic#product-filters" variant="outline">

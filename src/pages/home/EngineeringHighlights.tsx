@@ -1,4 +1,4 @@
-import { Container, Heading, IconFrame, KeepPhrases, Reveal, Section } from '@/components/ui'
+import { Container, Heading, KeepPhrases, Reveal, Section } from '@/components/ui'
 import type { LocalizedText } from '@/types/content'
 import { useLocale } from '@/hooks/useLocale'
 import { capabilities, ui } from '@/data'
@@ -37,7 +37,7 @@ export function EngineeringHighlights() {
   const { t } = useLocale()
 
   return (
-    <Section tone="alt" spacing="sm" bleed>
+    <Section className="engineering-flow" tone="alt" spacing="sm" bleed>
       <Container>
         <div className="max-w-2xl">
           <Heading level={2} eyebrow="ENGINEERING HIGHLIGHTS">
@@ -55,34 +55,12 @@ export function EngineeringHighlights() {
           จอแคบคั่นแนวนอน (`divide-y`) จอกว้างสลับเป็นแนวตั้ง (`md:divide-x md:divide-y-0`)
           การ์ดสามใบเรียงซ้อนกันบนมือถือจึงยังแยกจากกันได้โดยไม่ต้องมีเส้นตั้งมาบีบ
         */}
-        <ol className="border-line divide-line/55 bg-surface rounded-card shadow-card mt-10 grid divide-y border md:grid-cols-3 md:divide-x md:divide-y-0">
+        <ol className="flow-steps">
           {capabilities.map((capability, index) => (
             <li key={capability.id}>
-              {/*
-                  p-5 ไม่ใช่ p-7 — คำอธิบายการ์ดที่ 2 ยาว 342px ที่ขนาดตัวอักษร 16px
-                  ส่วนคอลัมน์เดิม (p-7) เหลือ 337px ที่จอ 1440 และ 316px ที่จอ 1280
-                  จึงตกไปบรรทัดที่สาม การลดขอบเหลือ 20px ทำให้ได้ 353px และ 340px
-                  ตามลำดับ ทั้งสามการ์ดจึงจบใน 2 บรรทัดเท่ากันตั้งแต่จอ 1280 ขึ้นไป
-                */}
-                <Reveal delay={index * 70} className="flex h-full flex-col gap-4 p-5">
-                <div className="flex items-center gap-4">
-                  {/*
-                    ดันลง 2px — วัดแล้วกึ่งกลางกรอบตรงกับกึ่งกลางหมึกของหัวข้อพอดี
-                    (ต่างกัน 0px) แต่ตาคนอ่านมองว่ากรอบลอยสูงกว่า เพราะวรรณยุกต์ไทย
-                    ดันขอบหมึกด้านบนขึ้นไปโดยที่ตัวอักษรจริงยังอยู่ต่ำกว่านั้น
-                    ศูนย์กลางเชิงสายตาของข้อความไทยจึงต่ำกว่าศูนย์กลางเชิงเรขาคณิต
-                  */}
-                  <IconFrame size="xs" className="translate-y-[2px]">
-                    {/*
-                      ตัวเลขใช้ text-lg ไม่ใช่ text-sm — กรอบมุมฉากกว้าง 40px เท่ากับ
-                      ความยาวแขนสองข้างพอดี ย่อกรอบลงไม่ได้เพราะแขนจะซ้อนกันจนกลาย
-                      เป็นกล่องทึบ จึงขยายตัวเลขให้เต็มกรอบแทน ช่องว่างบน-ล่างในกรอบ
-                      ลดจาก 8px เหลือราว 4px ตัวเลขจึงไม่ลอย
-                    */}
-                    <span className="stat-figure text-primary-600 text-lg font-bold">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                  </IconFrame>
+              <Reveal delay={index * 70} className="flex h-full flex-col gap-3">
+                <div className="flow-title">
+                  <span aria-hidden="true" className="stat-figure">{String(index + 1).padStart(2, '0')}</span>
                   <h3 className="text-h3 font-semibold">{t(capability.name)}</h3>
                 </div>
                 {STEP_NOTES[index] && (

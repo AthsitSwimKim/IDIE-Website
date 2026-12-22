@@ -175,7 +175,7 @@ export default function AdminNewsEdit() {
   if (loading) return <p className="text-ink-muted text-sm">กำลังโหลด…</p>
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="admin-editor" onSubmit={handleSubmit}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-h3 font-semibold">{isNew ? 'เพิ่มข่าวใหม่' : 'แก้ไขข่าว'}</h1>
         <div className="flex gap-3">

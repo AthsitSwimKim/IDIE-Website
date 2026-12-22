@@ -1,3 +1,5 @@
+import { SignalWave } from '@/components/sections/SignalWave'
+import { AdminIcon, type IconName } from './components/AdminIcon'
 import { usesPhpApi } from '@/utils/apiFetch'
 import { HistoryPanel } from './HistoryPanel'
 import { useState } from 'react'
@@ -25,24 +27,14 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <div>
+      <div className="admin-banner">
+        <SignalWave />
         <h1 className="text-h3 font-semibold">ภาพรวม</h1>
-        <p className="text-ink-muted mt-1 text-sm">
+        <p className="mt-2 text-sm text-white/90">
           สรุปสิ่งที่อยู่บนเว็บตอนนี้ และสิ่งที่ยังค้างอยู่ในระบบ
         </p>
       </div>
 
-      <div className="border-line bg-surface rounded-card mt-6 border p-6">
-        <h2 className="text-lg font-semibold">ข้อมูลหน้าเว็บไซต์</h2>
-        <p className="text-ink-muted mt-1 text-sm">การบันทึกรายการจะอัปเดตหน้าเว็บไซต์ให้อัตโนมัติ กดปุ่มนี้หลังอัปโหลดเว็บไซต์เวอร์ชันใหม่</p>
-        <Button variant="outline" size="sm" className="mt-4" disabled={publishing} onClick={() => void refreshPublicContent()}>
-          {publishing ? 'กำลังอัปเดต…' : 'อัปเดตข้อมูลหน้าเว็บไซต์'}
-        </Button>
-        <div className="mt-4 flex flex-wrap gap-2"><Button variant="outline" size="sm" to="/admin/jobs">จัดการตำแหน่งที่เปิดรับ</Button><Button variant="ghost" size="sm" to="/admin/jobs/new">เพิ่มตำแหน่งใหม่</Button></div>
-        {publishMessage && <output className="mt-3 block text-sm">{publishMessage}</output>}
-      </div>
-
-      {usesPhpApi && <HistoryPanel onChanged={reload} />}
       {error && (
         <div role="alert" className="border-line bg-surface rounded-card mt-6 border p-6">
           <p className="text-danger text-sm">{error}</p>
@@ -55,6 +47,24 @@ export default function AdminDashboard() {
       {loading && !data && <p className="text-ink-muted mt-6 text-sm">กำลังโหลด…</p>}
 
       {data && <DashboardBody data={data} />}
+      <section className="border-line bg-surface rounded-card mt-6 flex flex-wrap items-center justify-between gap-4 border p-6">
+        <h2 className="font-semibold">ตำแหน่งที่เปิดรับ</h2>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" to="/admin/jobs">ดูรายการ</Button>
+          <Button size="sm" to="/admin/jobs/new"><AdminIcon name="add" /> เพิ่มตำแหน่งใหม่</Button>
+        </div>
+      </section>
+      <div className="border-line bg-surface rounded-card mt-6 border p-6">
+        <h2 className="text-lg font-semibold">ข้อมูลหน้าเว็บไซต์</h2>
+        <p className="text-ink-muted mt-1 text-sm">การบันทึกรายการจะอัปเดตหน้าเว็บไซต์ให้อัตโนมัติ กดปุ่มนี้หลังอัปโหลดเว็บไซต์เวอร์ชันใหม่</p>
+        <Button variant="outline" size="sm" className="mt-4" disabled={publishing} onClick={() => void refreshPublicContent()}>
+          {publishing ? 'กำลังอัปเดต…' : 'อัปเดตข้อมูลหน้าเว็บไซต์'}
+        </Button>
+        {publishMessage && <output className="mt-3 block text-sm">{publishMessage}</output>}
+      </div>
+
+      {usesPhpApi && <HistoryPanel onChanged={reload} />}
+
     </>
   )
 }
@@ -64,15 +74,17 @@ function DashboardBody({ data }: { data: AdminDashboardData }) {
 
   return (
     <>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="ข่าวสาร" counts={stats.news} listTo="/admin/news" newTo="/admin/news/new" />
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <StatCard icon="news" label="ข่าวสาร" counts={stats.news} listTo="/admin/news" newTo="/admin/news/new" />
         <StatCard
+          icon="projects"
           label="ผลงาน"
           counts={stats.projects}
           listTo="/admin/projects"
           newTo="/admin/projects/new"
         />
         <StatCard
+          icon="sites"
           label="อ้างอิงหน้างาน"
           counts={stats['site-references']}
           listTo="/admin/site-references"
@@ -175,11 +187,13 @@ function VisitorPanel({ total }: { total: number }) {
  * มี 9 คือความเข้าใจผิดที่ราคาแพงกว่าการแสดงเลขเพิ่มอีกตัว
  */
 function StatCard({
+  icon,
   label,
   counts,
   listTo,
   newTo,
 }: {
+  icon: IconName
   label: string
   counts: AdminContentCount
   listTo: string
@@ -188,24 +202,30 @@ function StatCard({
   const { published, draft } = counts
 
   return (
-    <div className="border-line bg-surface rounded-card flex flex-col border p-6">
-      <h2 className="text-ink-muted text-sm font-medium">{label}</h2>
+    <div className="border-line bg-surface rounded-card admin-stat flex flex-col border p-5">
+      <h2 className="text-navy-900 flex items-center justify-between gap-2 font-semibold">
+        {label}
+        <span className="admin-stat-icon"><AdminIcon name={icon} /></span>
+      </h2>
 
       <p className="mt-3 flex items-baseline gap-2">
         <span className="stat-figure text-h2 font-semibold">{published}</span>
         <span className="text-ink-muted text-sm">เผยแพร่แล้ว</span>
       </p>
 
-      <p className="text-ink-muted mt-1 text-sm">
+      <div className="admin-meter" aria-hidden="true">
+        <span style={{ width: published + draft ? (100 * published / (published + draft)) + '%' : '0%' }} />
+      </div>
+      <p className={draft ? 'admin-draft text-sm' : 'text-ink-muted text-sm'}>
         {draft > 0 ? `อีก ${draft} รายการยังเป็นร่าง` : 'ไม่มีร่างค้าง'}
       </p>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" to={listTo}>
+      <div className="border-line mt-5 flex flex-wrap gap-1 border-t pt-4">
+        <Button size="sm" to={listTo}>
           ดูรายการ
         </Button>
         <Button variant="ghost" size="sm" to={newTo}>
-          เพิ่มใหม่
+          <AdminIcon name="add" /> เพิ่มใหม่
         </Button>
       </div>
     </div>

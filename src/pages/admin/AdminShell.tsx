@@ -1,7 +1,9 @@
 import { SessionGuard } from './Security'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Button, Container } from '@/components/ui'
+import './admin.css'
+import { AdminIcon } from './components/AdminIcon'
+import { Button, CloseIcon, MenuIcon } from '@/components/ui'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { Logo } from '@/components/layout/Logo'
 import { RouteFallback } from '@/components/layout/RouteFallback'
@@ -23,22 +25,20 @@ import { cn } from '@/utils/cn'
  */
 
 const NAV = [
-  /*
-    `end` ใช้เฉพาะลิงก์ภาพรวม — '/admin' เป็น prefix ของทุกหน้าในหลังบ้าน
-    ถ้าไม่กำกับไว้ NavLink จะขึ้นสถานะ active ค้างตลอดไม่ว่าจะอยู่หน้าไหน
-  */
-  { to: '/admin', label: 'ภาพรวม', end: true },
-  { to: '/admin/jobs', label: 'ตำแหน่งที่เปิดรับ' },
-  { to: '/admin/news', label: 'ข่าวสาร' },
-  { to: '/admin/projects', label: 'ผลงาน' },
-  { to: '/admin/site-references', label: 'อ้างอิงหน้างาน' },
-  { to: '/admin/users', label: 'บัญชีผู้ใช้' },
-]
+  { icon: 'overview', to: '/admin', label: 'ภาพรวม' },
+  { icon: 'jobs', to: '/admin/jobs', label: 'ตำแหน่งที่เปิดรับ' },
+  { icon: 'news', to: '/admin/news', label: 'ข่าวสาร' },
+  { icon: 'projects', to: '/admin/projects', label: 'ผลงาน' },
+  { icon: 'sites', to: '/admin/site-references', label: 'อ้างอิงหน้างาน' },
+  { icon: 'users', to: '/admin/users', label: 'บัญชีผู้ใช้' },
+] as const
 
 export default function AdminShell() {
+  const [expanded, setExpanded] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
   const [user, setUser] = useState<AdminUser | null>(null)
+  const [unavailable, setUnavailable] = useState(false)
   const [checking, setChecking] = useState(true)
 
   /**
@@ -53,6 +53,7 @@ export default function AdminShell() {
       .me()
       .then((found) => {
         if (cancelled) return
+        setUnavailable(false)
         setUser(found)
         if (!found) {
           // ส่ง path ปัจจุบันไปด้วย เพื่อพากลับมาที่เดิมหลังล็อกอินสำเร็จ
@@ -60,7 +61,10 @@ export default function AdminShell() {
         }
       })
       .catch(() => {
-        if (!cancelled) setUser(null)
+        if (!cancelled) {
+          setUser(null)
+          setUnavailable(true)
+        }
       })
       .finally(() => {
         if (!cancelled) setChecking(false)
@@ -69,6 +73,10 @@ export default function AdminShell() {
       cancelled = true
     }
   }, [location.pathname, navigate])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location.pathname])
 
   const handleLogout = useCallback(async () => {
     await auth.logout().catch(() => undefined)
@@ -84,64 +92,81 @@ export default function AdminShell() {
   }
 
   // ระหว่างรอ navigate ไปหน้า login ทำงาน — อย่าวาดเนื้อหาหลังบ้านออกมาแม้แวบเดียว
+  if (unavailable) {
+    return (
+      <main lang="th" className="admin-unavailable grid min-h-dvh place-items-center p-5">
+        <div className="rounded-card border-line max-w-md border bg-white p-8 shadow-xl">
+          <Logo size="sm" />
+          <h1 className="mt-6 text-xl font-semibold">ตรวจสอบการเข้าสู่ระบบไม่ได้</h1>
+          <p role="alert" className="text-ink-muted mt-2 text-sm">
+            เชื่อมต่อระบบผู้ดูแลไม่ได้ในขณะนี้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง
+          </p>
+          <Button className="mt-6" onClick={() => window.location.reload()}>ลองใหม่</Button>
+        </div>
+      </main>
+    )
+  }
   if (!user) return null
 
+  const current = NAV.find((item) => item.to !== '/admin' &&
+    (location.pathname === item.to || location.pathname.startsWith(item.to + '/'))) ?? NAV[0]
+
+  const action = location.pathname.split('/').filter(Boolean)[2]
+
   return (
-    <div className="bg-surface-alt flex min-h-dvh flex-col">
+    <div lang="th" className="admin-app">
       {user.remaining !== undefined && <SessionGuard user={user} />}
-      <header className="border-line bg-surface sticky top-0 z-40 border-b">
-        <Container>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
-            {/*
-              ตราสัญลักษณ์อย่างเดียว ไม่เอาชื่อบริษัทเต็ม — ข้อความ "IDIE Administrator"
-              ข้าง ๆ ทำหน้าที่บอกชื่อระบบอยู่แล้ว ถ้าใส่ wordmark ด้วยจะกลายเป็นชื่อบริษัท
-              สองชุดซ้อนกันบนแถบเดียว และกินที่ของเมนูบนจอแคบ
-            */}
-            <div className="flex items-center gap-3">
-              <Logo size="sm" markOnly />
-              <p className="text-eyebrow text-primary-600 uppercase">IDIE Administrator</p>
+      <a href="#admin-content" className="admin-skip">ข้ามไปเนื้อหา</a>
+      <header className="admin-sidebar">
+        <div className="flex items-center justify-between gap-2 px-5 py-4 lg:px-6 lg:py-7">
+          <Logo tone="dark" size="sm" to="/admin" />
+          <button type="button" className="grid size-11 shrink-0 place-items-center lg:hidden"
+            aria-expanded={expanded} aria-controls="admin-menu" aria-label="เมนูหลังบ้าน"
+            onClick={() => setExpanded(!expanded)}>
+            {expanded ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
+          </button>
+        </div>
+        <div id="admin-menu" className={cn('flex-1 flex-col px-4 pb-4 lg:flex', expanded ? 'flex' : 'hidden')}>
+          <nav aria-label="เมนูหลังบ้าน" className="space-y-1">
+            <p className="px-3 pt-3 pb-2 text-sm text-blue-200">จัดการเว็บไซต์</p>
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.to === '/admin'}
+                className="admin-link" onClick={() => setExpanded(false)}>
+                <AdminIcon name={item.icon} />
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="mt-auto pt-6">
+            <a href="/" target="_blank" rel="noopener noreferrer" className="admin-link">
+              <AdminIcon name="site" /> เปิดเว็บไซต์
+            </a>
+            <div className="border-white/15 mt-3 flex items-center gap-3 border-t px-3 pt-5 pb-2">
+              <span className="bg-primary-50 text-primary-600 grid size-10 shrink-0 place-items-center rounded-full font-semibold">
+                {user.displayName.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="truncate text-sm font-medium">{user.displayName}</span>
             </div>
-
-            <nav aria-label="เมนูหลังบ้าน" className="flex flex-wrap gap-1">
-              {NAV.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end ?? false}
-                  className={({ isActive }) =>
-                    cn(
-                      'rounded-pill inline-flex min-h-11 items-center px-4 text-sm font-medium',
-                      'transition-colors duration-(--duration-ui)',
-                      isActive
-                        ? 'bg-primary-600 text-white'
-                        : 'text-ink-muted hover:bg-surface-alt hover:text-ink',
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-
-            <div className="ml-auto flex items-center gap-3">
-              <span className="text-ink-muted text-sm">{user.displayName}</span>
-              <Button variant="ghost" size="sm" onClick={() => void handleLogout()}>
-                ออกจากระบบ
-              </Button>
-            </div>
+            <button className="admin-link admin-logout w-full" onClick={() => void handleLogout()}>
+              <AdminIcon name="exit" /> ออกจากระบบ
+            </button>
           </div>
-        </Container>
+        </div>
       </header>
 
-      <main className="flex-1 py-8">
-        <Container>
-          {/* key=pathname — error ในหน้าหนึ่งต้องไม่ค้างไปทุกหน้าถัดไป */}
-          <ErrorBoundary key={location.pathname} fallback={<AdminErrorFallback />}>
-            <Suspense fallback={<RouteFallback />}>
-              <Outlet />
-            </Suspense>
-          </ErrorBoundary>
-        </Container>
+      <main id="admin-content" className="admin-main" tabIndex={-1}>
+        <nav aria-label="ตำแหน่งปัจจุบัน" className="admin-path">
+          <AdminIcon name={current.icon} />
+          <NavLink end to="/admin" className="text-primary-600 font-medium hover:underline">IDIE Admin</NavLink>
+          <span aria-hidden="true" className="text-steel">/</span>
+          <NavLink end to={current.to} className="text-ink-muted hover:underline">{current.label}</NavLink>
+          {action && <span aria-current="page" className="admin-action">{action === 'new' ? 'เพิ่มรายการ' : 'แก้ไขรายการ'}</span>}
+        </nav>
+        <ErrorBoundary key={location.pathname} fallback={<AdminErrorFallback />}>
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   )

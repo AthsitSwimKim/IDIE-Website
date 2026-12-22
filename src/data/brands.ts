@@ -71,7 +71,12 @@ export const productBrands: Brand[] = [
   {
     id: 'eaton',
     name: 'EATON',
-    logo: logo('eaton', { th: 'โลโก้ EATON', en: 'EATON' }),
+    logo: {
+      src: '/images/brands/eaton-logo.png',
+      alt: { th: 'โลโก้ EATON', en: 'EATON' },
+      width: 3840,
+      height: 2160,
+    },
     country: 'CCTV',
   },
 ]
@@ -88,6 +93,10 @@ export const brandBlurbs: Record<string, LocalizedText> = {
   fhf: {
     th: 'โทรศัพท์อุตสาหกรรมและอุปกรณ์ส่งสัญญาณ ผู้ผลิตจากเยอรมนีที่อยู่ในวงการมาตั้งแต่ปี 1897',
     en: 'Industrial telephones and signalling devices from a German manufacturer established in 1897.',
+  },
+  eaton: {
+    th: 'กล้องวงจรปิดอุตสาหกรรมตระกูล Oxalis สำหรับเฝ้าระวังพื้นที่โรงงาน มีทั้งกล้องแบบติดตั้งคงที่ กล้องหมุนปรับมุมและซูมได้ และกล้องถ่ายภาพความร้อน',
+    en: 'Oxalis industrial CCTV cameras for plant monitoring, including fixed, pan-tilt-zoom and thermal imaging models.',
   },
   medc: {
     th: 'อุปกรณ์สัญญาณเสียงและแสงสำหรับพื้นที่อันตราย พร้อมมาตรฐาน ATEX และ IECEx',
@@ -115,6 +124,11 @@ export const brandSupplies: Record<string, LocalizedText[]> = {
     { th: 'อุปกรณ์สัญญาณแสง', en: 'Optical Signalling Devices' },
     { th: 'อุปกรณ์สัญญาณเสียงและแสงรวม', en: 'Optical-Acoustic Combination Units' },
     { th: 'จุดแจ้งเหตุและอุปกรณ์ตรวจจับ', en: 'Manual Alarm Call Points & Detectors' },
+  ],
+  eaton: [
+    { th: 'กล้องแบบติดตั้งคงที่', en: 'Fixed cameras' },
+    { th: 'กล้อง PTZ', en: 'PTZ cameras' },
+    { th: 'กล้องถ่ายภาพความร้อน', en: 'Thermal cameras' },
   ],
   medc: [
     { th: 'อุปกรณ์สัญญาณเสียง', en: 'Acoustic Signalling Devices' },
@@ -144,6 +158,14 @@ export const brandSupplies: Record<string, LocalizedText[]> = {
  * ทั้งยังไม่มีคำถามเรื่องสิทธิ์เผยแพร่ เพราะเราไม่ได้แจกไฟล์ของใคร
  */
 export const brandDocuments: Record<string, DownloadItem[]> = {
+  eaton: [
+    {
+      label: { th: 'โบรชัวร์ EATON CCTV', en: 'EATON Harsh and Hazardous CCTV brochure' },
+      url: '/documents/eaton-cctv.pdf',
+      type: 'catalog',
+      sizeKb: 2987,
+    },
+  ],
   fhf: [
     {
       /**

@@ -61,10 +61,10 @@ export default function AdminJobEdit() {
   if (loading) return <p className="text-ink-muted text-sm">กำลังโหลด…</p>
   if (loadFailed) return <div role="alert"><p className="text-danger">{message}</p><Button variant="outline" className="mt-4" to="/admin/jobs">กลับไปรายการ</Button></div>
   const actions = <div className="flex gap-3"><Button variant="outline" onClick={() => navigate('/admin/jobs')}>กลับไปรายการ</Button><Button type="submit" disabled={saving}>{saving ? 'กำลังบันทึก…' : 'บันทึก'}</Button></div>
-  return <form onSubmit={(e) => { e.preventDefault(); setConfirming(true) }}>
+  return <form className="admin-editor" onSubmit={(e) => { e.preventDefault(); setConfirming(true) }}>
     <div className="flex flex-wrap items-center justify-between gap-4"><h1 className="text-h3 font-semibold">{id === null ? 'เพิ่มตำแหน่งใหม่' : 'แก้ไขตำแหน่ง'}</h1>{actions}</div>
     {message && <output className="border-line bg-surface rounded-card mt-6 block border px-4 py-3 text-sm">{message}</output>}
-    <div className="mt-8 space-y-8">
+    <div className="border-line bg-surface rounded-card mt-6 space-y-6 border p-6">
       <Bilingual name="title" label="ชื่อตำแหน่ง" value={form.title} onChange={(v) => set('title', v)} errors={errors} />
       <Bilingual name="department" label="ฝ่าย / แผนก" value={form.department} onChange={(v) => set('department', v)} errors={errors} />
       <Bilingual name="location" label="สถานที่ทำงาน" value={form.location} onChange={(v) => set('location', v)} errors={errors} />

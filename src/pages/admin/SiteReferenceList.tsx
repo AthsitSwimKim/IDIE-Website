@@ -1,3 +1,4 @@
+import { useListTools } from './components/ListTools'
 import { usesPhpApi } from '@/utils/apiFetch'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -19,6 +20,11 @@ export default function AdminSiteReferenceList() {
   // แล้วตัดออกเอง ซึ่งจะทำให้สิ่งที่เห็นบนจอกับในฐานข้อมูลไม่ตรงกันเมื่อการลบล้ม
   const [reloadKey, setReloadKey] = useState(0)
   const { data, loading, error } = useAsyncData(adminSiteReferences.list, [reloadKey])
+  const { results, controls } = useListTools(
+    data,
+    item => [item.name, item.location, item.customer, item.position],
+    item => item.status,
+  )
   const remove = useDeleteConfirm<AdminSiteReference>(
     (item) => adminSiteReferences.remove(item.id),
     () => setReloadKey((key) => key + 1),
@@ -56,7 +62,8 @@ export default function AdminSiteReferenceList() {
       )}
 
       {data && data.length > 0 && (
-        <div className="border-line bg-surface rounded-card mt-6 overflow-x-auto border">
+        <div className="border-line bg-surface rounded-card admin-table mt-6 overflow-x-auto border">
+        {controls}
           <table className="w-full text-sm">
             <thead className="border-line text-ink-muted border-b">
               <tr>
@@ -78,10 +85,10 @@ export default function AdminSiteReferenceList() {
               </tr>
             </thead>
             <tbody className="divide-line divide-y">
-              {data.map((item) => (
+              {results.map((item) => (
                 <tr key={item.id}>
-                  <td className="stat-figure text-ink-muted px-4 py-3">{item.position}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="ลำดับ" className="stat-figure text-ink-muted px-4 py-3">{item.position}</td>
+                  <td data-label="ชื่อโครงการ" className="px-4 py-3">
                     <Link
                       to={`/admin/site-references/${item.id}`}
                       className="text-primary-600 font-medium hover:underline"
@@ -90,21 +97,21 @@ export default function AdminSiteReferenceList() {
                     </Link>
                     <span className="text-ink-muted mt-0.5 block text-xs">{item.location.th}</span>
                   </td>
-                  <td className="text-ink-muted px-4 py-3">{item.customer.th}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="ลูกค้า" className="text-ink-muted px-4 py-3">{item.customer.th}</td>
+                  <td data-label="สถานะ" className="px-4 py-3">
                     {item.status === 'published' ? (
                       <Badge tone="brand">เผยแพร่แล้ว</Badge>
                     ) : (
                       <Badge>ร่าง</Badge>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <td data-label="จัดการ" className="px-4 py-3 text-right whitespace-nowrap">
                     {/*
                       ปุ่มแก้ไขซ้ำกับลิงก์ที่ชื่อรายการ แต่จงใจให้มี — คนที่ไม่คุ้นตารางแบบนี้
                       จะมองหาปุ่มในคอลัมน์ "จัดการ" ไม่ได้เดาว่าต้องกดที่ชื่อ และการมีปุ่ม
                       แก้ไขคู่กับปุ่มลบทำให้ปุ่มลบไม่ใช่ปุ่มเดียวที่กดได้ในแถว
                     */}
-                    <div className="flex justify-end gap-1">
+                    <div className="flex flex-wrap justify-end gap-1">
                       <Button variant="ghost" size="sm" to={`/admin/site-references/${item.id}`}>
                         แก้ไข
                       </Button>

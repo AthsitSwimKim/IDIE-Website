@@ -1,3 +1,4 @@
+import { PageHero } from '@/components/sections/PageHero'
 import { useParams } from 'react-router-dom'
 import { Badge, Button, Heading, Section } from '@/components/ui'
 import { ProjectCard } from '@/components/sections/ProjectCard'
@@ -53,7 +54,7 @@ export default function ProjectDetail() {
     <>
       <Seo title={project.name} description={project.overview} />
 
-      <Section tone="alt" spacing="lg">
+      <PageHero scene="studio" parent="projects">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             {industry && <Badge tone="brand">{t(industry.name)}</Badge>}
@@ -61,10 +62,10 @@ export default function ProjectDetail() {
               {t(project.name)}
             </Heading>
 
-            <dl className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            <dl className="mt-8 grid gap-x-8 gap-y-4 border-t border-white/25 pt-6 sm:grid-cols-2">
               {meta.map((item) => (
                 <div key={item.label}>
-                  <dt className="text-eyebrow text-ink-muted uppercase">{item.label}</dt>
+                  <dt className="text-eyebrow text-white/85 uppercase">{item.label}</dt>
                   <dd className="mt-1 font-medium">{item.value}</dd>
                 </div>
               ))}
@@ -82,10 +83,10 @@ export default function ProjectDetail() {
             className="border-line rounded-card bg-surface aspect-[3/2] w-full border object-cover"
           />
         </div>
-      </Section>
+      </PageHero>
 
       <Section>
-        <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
+        <div className="detail-columns grid gap-10 md:grid-cols-2 lg:gap-16">
           <div>
             <Heading level={2}>{t(ui.projects.overviewHeading)}</Heading>
             <p className="text-ink-muted mt-4 max-w-prose leading-relaxed">
