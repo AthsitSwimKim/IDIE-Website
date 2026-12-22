@@ -1,3 +1,4 @@
+import { CountUp } from '@/components/ui/CountUp'
 import { Heading, Section } from '@/components/ui'
 import { useAsyncData } from '@/hooks/useAsyncData'
 import { useLocale } from '@/hooks/useLocale'
@@ -14,8 +15,6 @@ import { yearsOfExperience } from '@/config'
  * เหตุผล: ตัวเลขที่แต่งขึ้นแล้วดูน่าเชื่อคือความเสี่ยงที่แพงที่สุดในหน้าแบบนี้ —
  * ลูกค้าที่ตรวจเจอครั้งเดียวจะไม่เชื่อตัวเลขอื่นบนเว็บอีกเลย
  *
- * ตัวเลขใช้ tabular-nums ผ่าน .stat-figure เตรียมไว้ให้ XP ใส่ count-up ใน Phase 5
- * โดยไม่ต้องกังวลว่าตัวเลขจะเต้นตอนนับ
  */
 export function EngineeringStats() {
   const { t } = useLocale()
@@ -39,7 +38,7 @@ export function EngineeringStats() {
           <div key={stat.id} className="flex flex-col px-4 text-center">
             <dt className="order-2 mt-3 text-sm text-white/80">{t(stat.label)}</dt>
             <dd className="stat-figure font-semibold text-white">
-              {stat.value}
+              <CountUp value={stat.value} />
               {stat.suffix && <span className="text-accent-glow">{stat.suffix}</span>}
             </dd>
           </div>

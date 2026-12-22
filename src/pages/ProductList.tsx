@@ -133,7 +133,7 @@ export default function ProductList() {
     <>
       <Seo title={ui.products.title} description={ui.products.lead} />
 
-      <PageHero>
+      <PageHero scene="products">
         <Heading level={1}>{t(ui.products.title)}</Heading>
         <p className="mt-4 max-w-2xl text-white/85">{t(ui.products.lead)}</p>
       </PageHero>

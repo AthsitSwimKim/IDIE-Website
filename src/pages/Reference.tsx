@@ -44,7 +44,7 @@ export default function Reference() {
         }}
       />
 
-      <PageHero>
+      <PageHero scene="reference">
         <Heading level={1}>
           {t(ui.pages.referenceTitle)}
         </Heading>

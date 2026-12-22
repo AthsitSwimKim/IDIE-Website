@@ -143,7 +143,7 @@ export default function Contact() {
     <>
       <Seo title={ui.contact.title} description={ui.contact.lead} />
 
-      <PageHero scene="engineer">
+      <PageHero scene="contact">
         <Heading level={1}>
           {t(ui.contact.title)}
         </Heading>

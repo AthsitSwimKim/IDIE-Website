@@ -66,7 +66,7 @@ export default function NewsList() {
     <>
       <Seo title={ui.news.title} description={ui.news.lead} />
 
-      <PageHero scene="engineer">
+      <PageHero scene="news">
         <Heading level={1}>
           {t(ui.news.title)}
         </Heading>

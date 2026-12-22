@@ -24,12 +24,16 @@ import '@fontsource/kanit/600.css'
 import '@fontsource/kanit/700.css'
 
 import '@/styles/theme.css'
+import '@/styles/motion.css'
 import { LocaleProvider } from '@/components/layout/LocaleProvider'
 import { router } from '@/router'
+
+import { ContentMotion } from '@/hooks/useContentMotion'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LocaleProvider>
+      <ContentMotion />
       <RouterProvider router={router} />
     </LocaleProvider>
   </StrictMode>,

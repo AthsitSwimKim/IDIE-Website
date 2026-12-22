@@ -75,7 +75,7 @@ export default function ServiceList() {
         }}
       />
 
-      <PageHero scene="engineer">
+      <PageHero scene="intercom">
         <Heading level={1}>
           {t(ui.pages.servicesTitle)}
         </Heading>
@@ -88,10 +88,9 @@ export default function ServiceList() {
         <Section spacing="none" className="service-navigation">
           <nav aria-label={t(ui.nav.services)} className="grid gap-x-8 py-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((item, index) => (
-              <a key={item.slug} href={`#${item.slug}`} className="group flex min-h-16 items-center gap-3 border-b border-white/20 py-3 text-white hover:text-accent-glow text-sm font-medium">
+              <a key={item.slug} href={`#${item.slug}`} className="flex min-h-16 items-center gap-3 border-b border-white/20 py-3 text-sm font-medium text-white transition-colors hover:text-accent-glow focus-visible:text-accent-glow">
                 <span className="stat-figure text-accent-glow text-sm">{String(index + 1).padStart(2, '0')}</span>
                 {t(item.name)}
-                <ArrowRight aria-hidden="true" className="text-accent-glow ml-auto size-4 shrink-0 rotate-90 transition-transform motion-safe:group-hover:translate-y-1" />
               </a>
             ))}
           </nav>

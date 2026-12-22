@@ -1,3 +1,4 @@
+import { CountUp } from '@/components/ui/CountUp'
 import { Link } from 'react-router-dom'
 import { SignalWave } from '@/components/sections/SignalWave'
 import { EngineeringHighlights } from '@/pages/home/EngineeringHighlights'
@@ -44,7 +45,7 @@ export default function About() {
     <>
       <Seo title={ui.about.title} description={ui.about.lead} />
 
-      <PageHero scene="engineer">
+      <PageHero scene="intercom">
         <Heading level={1}>
           {t(ui.about.title)}
         </Heading>
@@ -76,7 +77,7 @@ export default function About() {
                   </div>
                   <div className="pl-5 sm:pl-8">
                     <dt>{t({ th: 'ประสบการณ์', en: 'Experience' })}</dt>
-                    <dd>{years} <span className="text-base">{t({ th: 'ปี', en: 'years' })}</span></dd>
+                    <dd><CountUp value={years} /> <span className="text-base">{t({ th: 'ปี', en: 'years' })}</span></dd>
                   </div>
                 </dl>
               </div>

@@ -1,3 +1,4 @@
+import { CountUp } from '@/components/ui/CountUp'
 import { useState } from 'react'
 import { CompanyProfileText } from '@/components/ui/CompanyProfileText'
 import { Button, Heading, ImageLightbox, Reveal, Section } from '@/components/ui'
@@ -44,7 +45,7 @@ export function CompanyProfile() {
                 {t({ th: 'ประสบการณ์', en: 'Experience' })}
               </dt>
               <dd className="stat-figure text-h3 mt-1 font-semibold text-primary-600">
-                {years}
+                <CountUp value={years} />
                 <span className="text-ink-muted ml-1 text-base font-medium">
                   {t({ th: 'ปี', en: 'years' })}
                 </span>

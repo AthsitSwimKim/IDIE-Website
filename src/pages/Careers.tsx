@@ -23,7 +23,7 @@ export default function Careers() {
     <>
       <Seo title={ui.careers.title} description={ui.careers.lead} />
 
-      <PageHero scene="engineer">
+      <PageHero scene="careers">
         <Heading level={1}>
           {t(ui.careers.title)}
         </Heading>

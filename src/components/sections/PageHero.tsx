@@ -8,7 +8,7 @@ import { useLocale } from '@/hooks/useLocale'
 type Parent = 'products' | 'services' | 'projects' | 'news' | 'brands'
 
 interface PageHeroProps {
-  scene?: 'engineer' | 'refinery' | 'studio'
+  scene?: 'engineer' | 'refinery' | 'studio' | 'intercom' | 'products' | 'reference' | 'careers' | 'news' | 'contact'
   parent?: Parent
   children: ReactNode
 }
@@ -19,7 +19,8 @@ export function PageHero({ scene = 'refinery', parent, children }: PageHeroProps
   return (
     <Section tone="dark" spacing="none" className="page-hero isolate">
       {scene !== 'studio' && (
-        <img className="page-hero-image" data-scene={scene} src={`/images/home/${scene}.jpg`} alt="" />
+        <img className="page-hero-image" data-scene={scene}
+          src={`/images/home/${scene}.${scene === 'engineer' || scene === 'refinery' ? 'jpg' : 'png'}`} alt="" />
       )}
       <SignalWave />
       <div className={scene === 'studio' ? '' : 'page-hero-copy'}>

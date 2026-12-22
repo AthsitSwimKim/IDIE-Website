@@ -69,7 +69,7 @@ export function Button({
   const content = (
     <>
       {children}
-      {withArrow && <ArrowRight className="size-4 shrink-0" aria-hidden="true" />}
+      {withArrow && <ArrowRight className="button-arrow size-4 shrink-0" aria-hidden="true" />}
     </>
   )
 

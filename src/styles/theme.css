@@ -551,6 +551,39 @@
     object-position: 76% 27%;
   }
 
+  .page-hero-image[data-scene="contact"] {
+    left: auto;
+    width: 47%;
+    object-position: 20% center;
+    mask-image: linear-gradient(to right, transparent, black 21%);
+  }
+
+  @media (max-width: 52rem) {
+    .page-hero:has(.page-hero-image[data-scene="contact"]) {
+      padding-bottom: calc(38vw + 1rem);
+    }
+    .page-hero-image[data-scene="contact"] {
+      top: auto;
+      width: 100%;
+      height: 38vw;
+      object-position: left center;
+      mask-image: linear-gradient(transparent, black 28%);
+    }
+  }
+
+  .page-hero-image:is([data-scene="intercom"], [data-scene="products"]) {
+    object-position: 78% center;
+  }
+
+  @media (min-width: 64rem) {
+    .page-hero-image:is([data-scene="intercom"], [data-scene="products"], [data-scene="reference"], [data-scene="news"]) {
+      left: auto;
+      width: auto;
+      max-width: none;
+      mask-image: linear-gradient(to right, transparent, black 24%);
+    }
+  }
+
   .page-hero::before {
     content: '';
     z-index: -1;
