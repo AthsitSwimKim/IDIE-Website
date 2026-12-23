@@ -29,8 +29,8 @@ export function CompanyProfile() {
             {t(ui.home.companyTitle)}
           </Heading>
           {/* ข้อความชุดเดียวกับหน้าเกี่ยวกับเรา — คั่นย่อหน้าด้วยบรรทัดว่างในข้อมูล */}
-          <div className="text-ink-muted mt-6 max-w-prose space-y-4">
-            <CompanyProfileText>{t(company.about)}</CompanyProfileText>
+          <div className="text-ink-muted mt-6 max-w-prose space-y-4 [&>p:lang(th)]:text-balance">
+            <CompanyProfileText homeIntro>{t(company.about)}</CompanyProfileText>
           </div>
 
           <dl className="profile-facts">

@@ -9,6 +9,9 @@ import { useAsyncData } from '@/hooks/useAsyncData'
 import { useLocale } from '@/hooks/useLocale'
 import { getProductBrands, getProductCategories, getProducts, ui } from '@/data'
 import { cn } from '@/utils/cn'
+import './ProductCategory.css'
+
+const styledPicker = typeof CSS !== 'undefined' && CSS.supports('appearance', 'base-select')
 
 /**
  * จุดหมายของการเลื่อนหลังเลือกตัวกรอง
@@ -210,7 +213,7 @@ export default function ProductList() {
             <select
               value={category ?? ''}
               onChange={(event) => setParam('category', event.target.value)}
-              className="border-line bg-surface focus:border-primary-600 focus:ring-primary-100 mt-2 block h-12 w-full min-w-0 rounded border px-3 text-sm outline-none focus:ring-3"
+              className="product-category border-line bg-surface focus:border-primary-600 focus:ring-primary-100 mt-2 h-12 w-full min-w-0 rounded-xl border px-4 text-sm outline-none focus:ring-3"
             >
               <option value="">{t(ui.products.allCategories)}</option>
               {categories?.map((group) => {
@@ -220,9 +223,11 @@ export default function ProductList() {
                       return item ? [item.id === 'fhf' ? 'FHF' : item.name] : []
                     }).join(', ')
                   : ''
+                const label = t(group.name) + (brandNames ? ` — ${brandNames}` : '')
+                const fullLabel = `${label} (${group.count})`
                 return (
-                  <option key={group.category} value={group.category}>
-                    {t(group.name)}{brandNames ? ` — ${brandNames}` : ''} ({group.count})
+                  <option key={group.category} value={group.category} data-count={group.count} aria-label={fullLabel}>
+                    {styledPicker ? label : fullLabel}
                   </option>
                 )
               })}

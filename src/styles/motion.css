@@ -78,11 +78,6 @@
     }
   }
 
-  /* Keep content readable even when scrolling quickly or jumping to an anchor. */
-  .about-industry[open] > :not(summary) {
-    animation: content-arrive 260ms ease-out;
-  }
-
   .flow-steps li::after, .profile-facts dd, .spec-list svg {
     transition: scale 220ms, color 220ms, box-shadow 220ms;
   }

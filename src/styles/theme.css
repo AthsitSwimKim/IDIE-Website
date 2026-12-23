@@ -187,7 +187,6 @@
   }
   .product-spec .cursor-zoom-in { box-shadow: 0 10px 36px #001b480a; }
   .product-spec .cursor-zoom-in > img { max-height: 65vh; }
-  .client-mark:hover { box-shadow: 0 8px 26px #002fa712; }
   .service-index {
     background:
       radial-gradient(ellipse at top left, #103c83, transparent 56%),
@@ -244,29 +243,6 @@
   .about-service:is(:hover,:focus-visible) { background: #ffffff0d; }
   .about-service svg { align-self: center; color: #9edaff; }
   .about-industry { border-top: 1px solid #cbdaf1; }
-  .about-industry summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 4.5rem;
-    cursor: pointer;
-    font-weight: 600;
-    list-style: none;
-  }
-  .about-industry summary::-webkit-details-marker { display: none; }
-  .about-industry[open] summary, .about-industry summary:hover { color: var(--color-primary-600); }
-  .about-industry summary::after {
-    content: '';
-    flex: none;
-    width: .55rem;
-    height: .55rem;
-    border: solid var(--color-primary-600);
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-    margin-right: .5rem;
-  }
-  .about-industry[open] summary::after { transform: rotate(225deg); }
 
   .profile-spread dialog img {
     background: white;
@@ -357,8 +333,7 @@
   }
   .equipment-showcase .catalog-item img { mix-blend-mode: multiply; }
   .client-wall {
-    background: radial-gradient(ellipse at 70% 65%, #d7f2ff, transparent 55%),
-      linear-gradient(160deg, #f9fcff, #e9f1ff);
+    background: white;
   }
   .client-reel {
     --mark-gap: clamp(.75rem, 1.2vw, 1.125rem);
@@ -390,19 +365,12 @@
     place-items: center;
     width: clamp(9rem, 14vw, 12rem);
     aspect-ratio: 1.65;
-    border: 1px solid #d6e5fa;
-    border-radius: 1rem;
-    background: white;
-    box-shadow: 0 6px 14px #123b7b0c;
   }
   .client-lane img {
     width: 76%;
     height: 72%;
     min-height: 0;
     object-fit: contain;
-  }
-  @media (hover: hover) {
-    .client-lane li:hover { border-color: #59bafa; box-shadow: 0 6px 18px #1974db22; }
   }
   @media (prefers-reduced-motion: reduce) {
     .client-reel { mask-image: none; }

@@ -130,11 +130,9 @@ export default function About() {
         <p className="text-ink-muted mt-4 max-w-2xl"><KeepPhrases>{t(ui.home.industriesLead)}</KeepPhrases></p>
         <ul className="mt-9 grid items-start gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {industries?.map((industry) => (
-            <li key={industry.slug}>
-              <details className="about-industry">
-                <summary>{t(industry.name)}</summary>
-                <p className="text-ink-muted pb-5 text-sm leading-relaxed">{t(industry.description)}</p>
-              </details>
+            <li key={industry.slug} className="about-industry py-5">
+              <h3 className="font-semibold">{t(industry.name)}</h3>
+              <p className="text-ink-muted mt-2 text-sm leading-relaxed">{t(industry.description)}</p>
             </li>
           ))}
         </ul>

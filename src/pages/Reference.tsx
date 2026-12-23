@@ -96,7 +96,7 @@ export default function Reference() {
         <ImageLightbox image={photo} onClose={() => setPhoto(null)} />
       </Section>
 
-      <Section tone="alt" spacing="md" id="client-logos">
+      <Section tone="light" spacing="md" id="client-logos">
         <Heading level={2}>{t(ui.pages.referenceLogosHeading)}</Heading>
 
         {companies && companies.length === 0 ? (
@@ -106,7 +106,7 @@ export default function Reference() {
             {companies?.map((item) => (
               <li
                 key={item.id}
-                className="client-mark group border-line hover:border-primary-200 grid min-h-0 min-w-0 place-items-center overflow-hidden rounded-xl border bg-white shadow-sm transition-[border-color,box-shadow] hover:shadow-md"
+                className="client-mark group grid min-h-0 min-w-0 place-items-center overflow-hidden"
               >
                 <img
                   src={item.logo.src}
